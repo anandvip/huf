@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HUF Deed Suite — Declaration, Corpus, Acceptance & Succession</title>
+
+<!--
+==========================================================================================
+  PROJECT HEADER BLOCK
+==========================================================================================
+  FILE            : huf_deed_generator.html
+  DATE CREATED    : 24 August 2026
+  TOOL / MODEL    : Claude Opus 5 (Anthropic)
+  AUTHOR / OWNER  : Roger (github.com/anandvip)
+
+  PROMPT USED
+  -----------------------------------------------------------------------------------
+  "Let's review & refine this HUF deed tool with these listed variables as inputs from
+   the user, and deed performa is completed dynamically which is printable and
+   downloadable PDF or as copyable text. Any questions please ask relevant to the deed
+   legal aspects must be diligently researched, discussed with me and cover all probable
+   legal aspects that may or may not create issues after my death."
+
+   Clarifying answers supplied by the owner:
+     - Corpus source           : Ancestral / inherited property
+     - Documents required      : Declaration + gift letter + acceptance + succession annexure
+     - Assets entering the HUF : Cash + investments (FD / MF)
+
+  REVISIONS
+  -----------------------------------------------------------------------------------
+  v1.0  24-Aug-2026  Complete rebuild of the earlier single-document HUF deed tool.
+                     Predecessor file was truncated mid-script (copyPlainText() and the
+                     init calls were absent) and carried four substantive legal defects.
+
+                     LEGAL CORRECTIONS APPLIED IN THIS BUILD
+                     ---------------------------------------
+                     1. STATUTE UPDATED. The predecessor cited the Income-tax Act, 1961
+                        throughout. That Act stood repealed on 01-Apr-2026 and was
+                        replaced by the Income-tax Act, 2025 (Income-tax Rules, 2026 in
+                        force the same day). Clubbing moved from s.64 to s.99. Deeds are
+                        now dual-cited: 2025 Act primary, 1961 Act parenthetical.
+
+                     2. CORPUS SOURCE IS NOW A GOVERNED SELECTOR, NOT FREE TEXT. The
+                        predecessor defaulted the donor to "Karta out of personal
+                        savings" — the single most expensive HUF drafting error, because
+                        s.99 (old s.64(2)) clubs the income from converted self-acquired
+                        property straight back into the transferor's individual return.
+                        Five sources are now modelled, each with its own risk verdict,
+                        its own deed recital, and its own document set:
+                          A. Ancestral coparcenary nucleus         -> clean
+                          B. Inherited by Karta individually       -> HIGH RISK
+                             (CWT v. Chander Sen (1986) 161 ITR 370 (SC): property
+                             inherited under s.8 HSA from the father is the heir's
+                             INDIVIDUAL property, not HUF property. Blending it is a
+                             voluntary conversion and clubbing follows.)
+                          C. Bequeathed by will expressly to the HUF -> clean
+                          D. Gift from a relative who is NOT a member -> clean for
+                             clubbing; watch the Rs.50,000 receipt threshold
+                          E. Gift from a member                    -> HIGH RISK
+
+                     3. COPARCENER ROLE NOW DERIVES FROM RELATION. The predecessor
+                        defaulted Son to Coparcener and Spouse to Member, leaving a
+                        daughter to be misclassified by an inattentive user. Under s.6
+                        HSA as substituted in 2005, and Vineeta Sharma v. Rakesh Sharma
+                        (2020) 9 SCC 1, a daughter is a coparcener by birth, before or
+                        after the amendment, and remains one after marriage.
+
+                     4. KARTA'S POWERS QUALIFIED. The predecessor granted an unqualified
+                        power to "sell or alienate". Under Mitakshara law alienation of
+                        joint family property is valid only for legal necessity, benefit
+                        of the estate, or indispensable religious obligation. Left
+                        unqualified the clause is an open invitation to a post-death
+                        challenge by a coparcener.
+
+                     OTHER FIXES: hard-coded "2026" removed from the notarial block;
+                     full Aadhaar number replaced with last-4 (UIDAI discourages
+                     recording the full number on third-party instruments); HUF postal
+                     address and date-of-constitution fields added (the date the HUF came
+                     into existence is NOT the date the deed is signed, and the
+                     difference decides which year's income is HUF income); minor
+                     coparceners now sign through a named natural guardian; amount in
+                     words auto-derives on the Indian lakh/crore system.
+
+  DEPENDENCIES    : None. Single file, offline-capable, no CDN, no build step,
+                    no framework. Persistence via localStorage only.
+
+  DISCLAIMER      : This tool assembles a draft. It is not legal advice and its author
+                    is not your advocate or chartered accountant. Corpus sourcing,
+                    stamp duty, registrability and succession all turn on facts this
+                    tool cannot see. Have the output reviewed before execution.
+==========================================================================================
+-->
+
+<style>
+  /* ---- tokens -------------------------------------------------------------- */
+  :root{
+    --desk:#1b2029;          /* the advocate's desk blotter */
+    --desk-2:#232935;
+    --desk-3:#2d3542;
+    --rule:#3a4351;
+    --ink:#12151a;           /* document ink */
+    --paper:#fbf8f1;         /* stamp paper */
+    --paper-edge:#e8e0cd;
+    --oxblood:#7a1f2b;       /* court seal red */
+    --stamp:#2f5d50;         /* security-print green */
+    --ochre:#b4894a;         /* stamp paper border rule */
+    --amber:#c9922f;
+    --chalk:#e7e3da;
+    --chalk-dim:#9aa3b2;
+
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  body{
+    font-family:var(--sans);
+    background:var(--desk);
+    color:var(--chalk);
+    line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+
+  /* ---- masthead ------------------------------------------------------------ */
+  .masthead{
+    border-bottom:1px solid var(--rule);
+    padding:18px 20px 14px;
+    background:linear-gradient(180deg,var(--desk-2),var(--desk));
+  }
+  .eyebrow{
+    font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--ochre);
+  }
+  .masthead h1{
+    font-family:var(--serif);font-size:1.5rem;font-weight:400;letter-spacing:.01em;
+    margin:4px 0 4px;color:#fff;
+  }
+  .masthead p{font-size:.8rem;color:var(--chalk-dim);max-width:62ch}
+
+  /* ---- layout -------------------------------------------------------------- */
+  .shell{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:0;align-items:start}
+  @media (max-width:980px){ .shell{grid-template-columns:1fr} }
+
+  .rail{
+    background:var(--desk);
+    border-right:1px solid var(--rule);
+    padding:16px 18px 60px;
+    max-height:100vh;overflow-y:auto;position:sticky;top:0;
+  }
+  @media (max-width:980px){ .rail{max-height:none;position:static;border-right:0;border-bottom:1px solid var(--rule)} }
+
+  .stage{padding:18px 20px 80px;background:var(--desk-2);min-height:100vh}
+
+  /* ---- rail sections ------------------------------------------------------- */
+  details.sec{border:1px solid var(--rule);border-radius:3px;margin-bottom:8px;background:var(--desk-2)}
+  details.sec[open]{background:var(--desk-3)}
+  details.sec > summary{
+    cursor:pointer;list-style:none;padding:10px 12px;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--chalk);display:flex;justify-content:space-between;align-items:center;gap:8px;
+  }
+  details.sec > summary::-webkit-details-marker{display:none}
+  details.sec > summary::after{content:"+";color:var(--ochre);font-size:14px;line-height:1}
+  details.sec[open] > summary::after{content:"\2212"}
+  details.sec > summary .idx{color:var(--ochre);margin-right:8px}
+  .sec-body{padding:4px 12px 14px;border-top:1px solid var(--rule)}
+
+  label.f{display:block;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--chalk-dim);margin:10px 0 4px}
+  label.f .req{color:var(--oxblood);font-weight:700}
+  input,select,textarea{
+    width:100%;padding:8px 9px;background:var(--desk);color:var(--chalk);
+    border:1px solid var(--rule);border-radius:2px;font-size:13px;font-family:var(--sans);
+  }
+  textarea{resize:vertical;min-height:54px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--ochre);outline-offset:-1px;border-color:var(--ochre)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .hint{font-size:10.5px;color:var(--chalk-dim);margin-top:4px;line-height:1.45}
+
+  /* ---- SIGNATURE ELEMENT: the corpus verdict strip ------------------------- */
+  .verdict{
+    margin-top:12px;border-left:4px solid var(--stamp);background:rgba(47,93,80,.14);
+    padding:10px 12px;border-radius:0 3px 3px 0;transition:border-color .25s,background .25s;
+  }
+  .verdict[data-level="caution"]{border-left-color:var(--amber);background:rgba(201,146,47,.14)}
+  .verdict[data-level="risk"]{border-left-color:var(--oxblood);background:rgba(122,31,43,.20)}
+  .verdict .vhead{
+    font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--stamp);margin-bottom:5px;filter:brightness(1.9);
+  }
+  .verdict[data-level="caution"] .vhead{color:var(--amber);filter:brightness(1.25)}
+  .verdict[data-level="risk"] .vhead{color:var(--oxblood);filter:brightness(2.1)}
+  .verdict p{font-size:11.5px;color:var(--chalk);line-height:1.5}
+  .verdict p + p{margin-top:6px}
+  .verdict cite{display:block;margin-top:6px;font-family:var(--mono);font-size:9.5px;
+    color:var(--chalk-dim);font-style:normal;letter-spacing:.03em}
+
+  /* ---- member cards -------------------------------------------------------- */
+  .person{border:1px solid var(--rule);border-left:3px solid var(--stamp);padding:10px;margin-bottom:8px;background:var(--desk)}
+  .person[data-role="Member"]{border-left-color:var(--chalk-dim)}
+  .person-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+  .rolechip{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--paper);background:var(--stamp);padding:2px 7px;border-radius:2px;white-space:nowrap}
+  .person[data-role="Member"] .rolechip{background:#4a5464}
+  .x{background:none;border:1px solid var(--rule);color:var(--chalk-dim);width:24px;height:24px;
+    border-radius:2px;cursor:pointer;font-size:13px;line-height:1;flex:0 0 auto}
+  .x:hover{border-color:var(--oxblood);color:#e58a95}
+
+  .btn{
+    font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;border-radius:2px;
+    padding:9px 14px;border:1px solid var(--rule);background:var(--desk);color:var(--chalk);
+  }
+  .btn:hover{border-color:var(--ochre);color:#fff}
+  .btn.full{width:100%;margin-top:8px}
+  .btn.seal{background:var(--oxblood);border-color:var(--oxblood);color:#fff}
+  .btn.seal:hover{background:#8f2634;border-color:#8f2634}
+
+  /* ---- stage: tabs --------------------------------------------------------- */
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .tab{
+    font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+    padding:9px 12px;border:1px solid var(--rule);background:var(--desk);color:var(--chalk-dim);
+    cursor:pointer;border-radius:2px 2px 0 0;border-bottom-width:3px;
+  }
+  .tab[aria-selected="true"]{color:var(--paper);background:var(--desk-3);border-bottom-color:var(--ochre)}
+  .tab[hidden]{display:none}
+  .tab .ltr{color:var(--ochre);margin-right:7px;font-weight:700}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+  .toolbar .spacer{flex:1}
+
+  /* ---- the stamp paper ----------------------------------------------------- */
+  .sheet{
+    background:var(--paper);color:var(--ink);font-family:var(--serif);
+    padding:34px 30px;border:1px solid var(--paper-edge);
+    box-shadow:0 1px 0 var(--paper-edge),0 14px 34px rgba(0,0,0,.34);
+    position:relative;max-width:830px;margin:0 auto;
+    font-size:15px;line-height:1.62;
+  }
+  /* double rule frame — the stamp-paper tell */
+  .sheet::before{
+    content:"";position:absolute;inset:12px;border:1px solid var(--ochre);
+    opacity:.55;pointer-events:none;
+  }
+  .sheet::after{
+    content:"";position:absolute;inset:16px;border:1px solid var(--ochre);
+    opacity:.3;pointer-events:none;
+  }
+  .sheet > *{position:relative;z-index:1}
+
+  .stamp-band{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:20px;
+    font-family:var(--sans);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#5c5344;
+  }
+  .stamp-band .val{color:var(--oxblood);font-weight:700}
+
+  .doc-title{
+    font-family:var(--serif);text-align:center;font-size:19px;font-weight:700;
+    letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px;
+  }
+  .doc-sub{text-align:center;font-size:11.5px;font-family:var(--sans);color:#6b6252;
+    letter-spacing:.05em;margin-bottom:24px}
+  .sheet h2{
+    font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--oxblood);margin:22px 0 9px;padding-bottom:4px;border-bottom:1px solid var(--paper-edge);
+  }
+  .sheet p{margin-bottom:11px;text-align:justify}
+  .sheet ol,.sheet ul{margin:0 0 12px 22px}
+  .sheet li{margin-bottom:8px;text-align:justify}
+  .sheet ol ul{margin-top:6px;margin-bottom:4px}
+  .sheet table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:13.5px}
+  .sheet th,.sheet td{border:1px solid #cfc6b2;padding:6px 8px;text-align:left;vertical-align:top}
+  .sheet th{background:#f2ece0;font-family:var(--sans);font-size:10px;letter-spacing:.09em;
+    text-transform:uppercase;color:#5c5344;font-weight:700}
+  .sheet td.num{text-align:right;font-variant-numeric:tabular-nums}
+
+  .signblock{display:grid;grid-template-columns:1fr 1fr;gap:26px 30px;margin-top:26px}
+  .sigline{padding-top:34px;border-top:1px solid var(--ink);font-size:13px;line-height:1.4}
+  .sigline .nm{font-weight:700}
+  .sigline .cap{font-family:var(--sans);font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;color:#6b6252;margin-top:3px}
+
+  .attest{border:1px dashed #8c8368;padding:14px 16px;margin-top:26px;font-size:12.5px}
+  .attest .ah{text-align:center;font-family:var(--sans);font-size:10px;letter-spacing:.16em;
+    text-transform:uppercase;font-weight:700;margin-bottom:10px}
+
+  .caution{
+    border-left:3px solid var(--oxblood);background:#f6efe6;padding:10px 13px;
+    font-family:var(--sans);font-size:11.5px;line-height:1.55;margin:16px 0;color:#4a4234;
+  }
+  .caution strong{color:var(--oxblood)}
+
+  /* ---- retention drill ----------------------------------------------------- */
+  .drill{max-width:830px;margin:22px auto 0;border:1px solid var(--rule);background:var(--desk);padding:16px 18px}
+  .drill h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ochre);margin-bottom:4px}
+  .drill > p{font-size:11.5px;color:var(--chalk-dim);margin-bottom:12px}
+  .drill details{border-top:1px solid var(--rule);padding:10px 0}
+  .drill summary{cursor:pointer;font-size:13px;color:var(--chalk);list-style:none;display:flex;gap:9px}
+  .drill summary::-webkit-details-marker{display:none}
+  .drill summary::before{content:"?";color:var(--ochre);font-family:var(--mono);font-weight:700;flex:0 0 auto}
+  .drill .ans{font-size:12px;color:var(--chalk-dim);line-height:1.55;padding:8px 0 0 20px}
+  .drill .ans b{color:var(--chalk)}
+
+  .footnote{max-width:830px;margin:20px auto 0;font-size:11px;color:var(--chalk-dim);line-height:1.55}
+
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+    background:var(--stamp);color:#fff;padding:10px 18px;border-radius:2px;
+    font-size:12.5px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .toast.on{opacity:1}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  /* ---- print --------------------------------------------------------------- */
+  @media print{
+    @page{size:A4;margin:16mm 14mm}
+    body{background:#fff;color:#000}
+    .masthead,.rail,.tabs,.toolbar,.drill,.footnote,.toast,.noprint{display:none!important}
+    .shell{display:block}
+    .stage{padding:0;background:#fff;min-height:0}
+    .sheet{
+      box-shadow:none;border:none;padding:0;max-width:100%;
+      font-size:11.6pt;line-height:1.5;color:#000;background:#fff;
+    }
+    .sheet::before,.sheet::after{display:none}
+    .doc[hidden]{display:none}
+    .doc.printing{display:block!important}
+    .doc + .doc.printing{page-break-before:always}
+    .sheet h2{color:#000}
+    .caution{background:#fff;border-left:2px solid #000}
+    .signblock,.attest,table{page-break-inside:avoid}
+    .sheet th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="eyebrow">Non-judicial instrument &nbsp;/&nbsp; drafting workbench</div>
+  <h1>HUF Deed Suite</h1>
+  <p>Declaration, corpus record, Karta's acceptance and a succession annexure — assembled from one set of facts, with the corpus source governed rather than typed.</p>
+</header>
+
+<div class="shell">
+
+  <!-- =================== INPUT RAIL =================== -->
+  <aside class="rail">
+
+    <details class="sec" open>
+      <summary><span><span class="idx">01</span>Execution &amp; entity</span></summary>
+      <div class="sec-body">
+        <div class="grid2">
+          <div><label class="f">City / District</label><input id="execCity" value="Kurukshetra"></div>
+          <div><label class="f">State</label><input id="execState" value="Haryana"></div>
+        </div>
+        <label class="f">Date of execution <span class="req">*</span></label>
+        <input type="date" id="execDate">
+        <label class="f">Date the HUF came into existence</label>
+        <input type="date" id="constDate">
+        <p class="hint">Not the same date as above. An HUF exists by operation of Hindu law — usually from the Karta's marriage, or from the date ancestral property devolved. This deed <em>records</em> that family; it does not create it. Income earned between that date and today is still HUF income.</p>
+        <label class="f">HUF name</label>
+        <input id="hufName" placeholder="Auto-fills from the Karta's name">
+        <label class="f">HUF's address for PAN &amp; bank records</label>
+        <textarea id="hufAddress" placeholder="House no., colony, city, district, state, PIN"></textarea>
+        <label class="f">Stamp paper value</label>
+        <select id="stampValue">
+          <option>₹ 100</option><option>₹ 50</option><option>₹ 200</option>
+          <option>₹ 500</option><option>Plain paper (not recommended)</option>
+        </select>
+        <p class="hint">Verify with your local stamp vendor. Duty is a State subject and a declaration that also blends immovable property may be charged differently.</p>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary><span><span class="idx">02</span>Karta</span></summary>
+      <div class="sec-body">
+        <label class="f">Full legal name <span class="req">*</span></label>
+        <input id="kName" placeholder="As printed on PAN">
+        <div class="grid2">
+          <div><label class="f">Son / daughter of</label><input id="kFather" placeholder="Late Shri …"></div>
+          <div><label class="f">Age (years)</label><input type="number" id="kAge" min="18" max="120"></div>
+        </div>
+        <div class="grid2">
+          <div><label class="f">Personal PAN</label><input id="kPan" placeholder="ABCDE1234F" maxlength="10" style="text-transform:uppercase"></div>
+          <div><label class="f">Aadhaar — last 4 only</label><input id="kAad" maxlength="4" inputmode="numeric" placeholder="1234"></div>
+        </div>
+        <p class="hint">Last four digits only. Recording a full Aadhaar number on an instrument that will be photocopied by banks and a notary is an avoidable exposure.</p>
+        <label class="f">Residential address</label>
+        <textarea id="kAddr"></textarea>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary><span><span class="idx">03</span>Members &amp; coparceners</span></summary>
+      <div class="sec-body">
+        <p class="hint" style="margin-bottom:6px">Status is derived from the relation, not chosen. Sons <em>and daughters</em> are coparceners by birth; a wife or daughter-in-law is a member. Change it only if you have a reason and can defend it.</p>
+        <div id="people"></div>
+        <button class="btn full" onclick="addPerson()">Add a family member</button>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary><span><span class="idx">04</span>Corpus &amp; its source</span></summary>
+      <div class="sec-body">
+        <label class="f">How did the nucleus reach the HUF? <span class="req">*</span></label>
+        <select id="src" onchange="render()"></select>
+        <div class="verdict" id="verdict"></div>
+
+        <div id="donorWrap">
+          <label class="f">Name of donor / testator</label>
+          <input id="donorName" placeholder="e.g. Shri Suresh Kumar">
+          <div class="grid2">
+            <div><label class="f">Relationship to Karta</label><input id="donorRel" placeholder="Father"></div>
+            <div><label class="f">Donor's PAN</label><input id="donorPan" maxlength="10" style="text-transform:uppercase"></div>
+          </div>
+          <label class="f" id="instrLbl">Instrument reference</label>
+          <input id="donorInstr" placeholder="Cheque / NEFT UTR / probate no.">
+          <div class="grid2">
+            <div><label class="f">Date of that instrument</label><input type="date" id="donorDate"></div>
+            <div><label class="f">Bank</label><input id="donorBank" placeholder="State Bank of India"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary><span><span class="idx">05</span>Schedule of assets</span></summary>
+      <div class="sec-body">
+        <div id="assets"></div>
+        <button class="btn full" onclick="addAsset()">Add an asset</button>
+        <label class="f">Total corpus value</label>
+        <input id="totalOut" readonly style="font-family:var(--mono);color:var(--ochre)">
+        <p class="hint" id="wordsOut"></p>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><span><span class="idx">06</span>Banking &amp; attestation</span></summary>
+      <div class="sec-body">
+        <div class="grid2">
+          <div><label class="f">HUF's bank</label><input id="hufBank" placeholder="Bank &amp; branch"></div>
+          <div><label class="f">HUF account no.</label><input id="hufAcct" placeholder="If already opened"></div>
+        </div>
+        <label class="f">Witness 1 — name</label><input id="w1n">
+        <div class="grid2">
+          <div><label class="f">Address</label><input id="w1a"></div>
+          <div><label class="f">ID (last 4)</label><input id="w1i" maxlength="4"></div>
+        </div>
+        <label class="f">Witness 2 — name</label><input id="w2n">
+        <div class="grid2">
+          <div><label class="f">Address</label><input id="w2a"></div>
+          <div><label class="f">ID (last 4)</label><input id="w2i" maxlength="4"></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><span><span class="idx">07</span>Save &amp; restore</span></summary>
+      <div class="sec-body">
+        <p class="hint">Your entries are kept in this browser only. Nothing is uploaded anywhere.</p>
+        <button class="btn full" onclick="exportJSON()">Download entries as .json</button>
+        <button class="btn full" onclick="document.getElementById('imp').click()">Load entries from .json</button>
+        <input type="file" id="imp" accept=".json" hidden onchange="importJSON(event)">
+        <button class="btn full" onclick="wipe()">Clear everything</button>
+      </div>
+    </details>
+  </aside>
+
+  <!-- =================== DOCUMENT STAGE =================== -->
+  <main class="stage">
+
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-doc="A" aria-selected="true"><span class="ltr">A</span>Declaration</button>
+      <button class="tab" role="tab" data-doc="B" aria-selected="false"><span class="ltr">B</span>Corpus record</button>
+      <button class="tab" role="tab" data-doc="C" aria-selected="false"><span class="ltr">C</span>Acceptance</button>
+      <button class="tab" role="tab" data-doc="D" aria-selected="false"><span class="ltr">D</span>Succession annexure</button>
+    </div>
+
+    <div class="toolbar noprint">
+      <button class="btn seal" onclick="printDoc('one')">Print this document</button>
+      <button class="btn" onclick="printDoc('all')">Print all four</button>
+      <button class="btn" onclick="copyText()">Copy as plain text</button>
+      <button class="btn" onclick="downloadText()">Download .txt</button>
+      <span class="spacer"></span>
+    </div>
+
+    <section class="doc" id="docA"></section>
+    <section class="doc" id="docB" hidden></section>
+    <section class="doc" id="docC" hidden></section>
+    <section class="doc" id="docD" hidden></section>
+
+    <div class="drill noprint">
+      <h3>Recall drill</h3>
+      <p>Six questions on the parts that cost money if you get them wrong. Answer in your head first, then open.</p>
+
+      <details><summary>Which Act governs an HUF's tax position for income earned today, and which section now carries the clubbing rule?</summary>
+        <div class="ans">The <b>Income-tax Act, 2025</b>, in force from 1 April 2026, which repealed the 1961 Act. Clubbing sits at <b>Section 99</b> (it was s.64 in the old Act). Returns for FY 2025-26 were still filed under the old Act — the two overlap for one filing cycle.</div></details>
+
+      <details><summary>Your father dies intestate and you inherit ₹20 lakh from him. You put it into your HUF. Whose income is the interest?</summary>
+        <div class="ans"><b>Yours, individually.</b> Under <b>CWT v. Chander Sen</b>, property inherited from a father under s.8 of the Hindu Succession Act is the heir's <em>individual</em> property, not HUF property. Moving it into the HUF is a voluntary conversion by a member, so clubbing applies. The clean routes are true ancestral coparcenary property, or a will that named the HUF as legatee.</div></details>
+
+      <details><summary>Is your married daughter still a coparcener in your HUF?</summary>
+        <div class="ans"><b>Yes.</b> Section 6 HSA as substituted in 2005 makes a daughter a coparcener by birth, and <b>Vineeta Sharma v. Rakesh Sharma (2020)</b> confirmed this applies whether she was born before or after the amendment and whether or not her father was alive on 9 September 2005. Marriage does not end it. She also becomes a <em>member</em> of her husband's HUF — but not a coparcener there.</div></details>
+
+      <details><summary>On your death, does your share of the HUF pass to the surviving coparceners by survivorship?</summary>
+        <div class="ans"><b>No.</b> Section 6(3) HSA: a deceased coparcener's interest devolves by <em>testamentary or intestate succession</em>, not survivorship. A notional partition fixes the size of your share; your widow, mother and all your children then take from it as Class I heirs. The HUF itself does not dissolve.</div></details>
+
+      <details><summary>Can you settle one son's claim by giving him his share and leaving the rest of the HUF intact?</summary>
+        <div class="ans">Under Hindu law yes; <b>for tax, no.</b> Section 171(9) of the old Act — carried into the 2025 Act — deems every partial partition after 31 December 1978 invalid. The department keeps assessing the whole thing as an undivided HUF and every member stays jointly and severally liable. Only a <b>total partition by metes and bounds</b>, recognised by an order of the Assessing Officer, gives clean closure.</div></details>
+
+      <details><summary>Can the Karta sell HUF immovable property because he thinks it's a good price?</summary>
+        <div class="ans"><b>Not on that ground alone.</b> Alienation of joint family property is valid only for <b>legal necessity</b>, <b>benefit of the estate</b>, or <b>indispensable religious obligation</b>. A sale outside those three heads can be challenged by any coparcener — including years later, by one who was a minor at the time.</div></details>
+    </div>
+
+    <p class="footnote noprint">
+      This workbench assembles a draft from what you type. It is not legal advice and it has not seen your family's actual documents.
+      Corpus sourcing, stamp duty, registrability and succession all turn on facts a form cannot capture.
+      Have a chartered accountant review the corpus clause and an advocate review the whole instrument <em>before</em> anyone signs.
+    </p>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ================= corpus source model ================= */
+const SOURCES = {
+  ancestral: {
+    label: "Ancestral coparcenary property already held jointly",
+    level: "clean", verdict: "No clubbing. Nothing is being transferred.",
+    body: "Property that was already coparcenary in character does not need a donor and is not a gift. There is no voluntary transfer by a member, so the clubbing provision has nothing to bite on. Your deed's job is simply to <em>record</em> what already exists.",
+    cite: "Income-tax Act, 2025, s.99 (formerly s.64(2) of the 1961 Act) — applies only to a transfer by a member.",
+    donor: false, giftDoc: false,
+    instrLabel: "Devolution reference",
+    recital: (d) => `The nucleus of the joint family consists of ancestral coparcenary property which has devolved upon and been held jointly by the family, and which was joint family property in character prior to the execution of this Declaration. No transfer, conveyance or gift of any self-acquired property of any member to the joint family is made or intended by this Declaration.`,
+    docBTitle: "MEMORANDUM OF ANCESTRAL NUCLEUS",
+    docBSub: "Record of coparcenary property already held — no transfer effected"
+  },
+  willToHuf: {
+    label: "Bequeathed by a will naming the HUF as legatee",
+    level: "clean", verdict: "No clubbing, provided the will names the HUF.",
+    body: "A bequest is not a voluntary transfer by a member, and where the testator named the HUF itself as legatee the asset never passed through any member's individual estate. Keep the probated will or its certified copy with the deed — a bank will ask.",
+    cite: "The will must read “to <em>[Name]</em> HUF”, not “to [Name]”. If it named the person, this is not the right option.",
+    donor: true, giftDoc: true,
+    instrLabel: "Will / probate reference",
+    recital: (d) => `The nucleus of the joint family has been received under and by virtue of the last Will and Testament of ${d.donorName}, ${d.donorRel} of the Karta, which Will expressly names the joint family as legatee, referenced ${d.donorInstr}${d.donorDate ? " dated " + d.donorDate : ""}. The said bequest is not a transfer by any member of the joint family.`,
+    docBTitle: "MEMORANDUM OF TESTAMENTARY NUCLEUS",
+    docBSub: "Record of assets received by the HUF under a will"
+  },
+  giftNonMember: {
+    label: "Gift from a relative who is NOT a member of this HUF",
+    level: "clean", verdict: "Clean for clubbing. Watch the receipt threshold.",
+    body: "A gift from the Karta's father or mother is the standard route — they are relatives of the members but not members of <em>this</em> HUF, so nothing is clubbed. The gift deed must name the HUF as donee, not the Karta.",
+    cite: "Caution: an HUF's “relatives” for the gift-receipt rule are its own members. Take advice before accepting a large sum from a non-member.",
+    donor: true, giftDoc: true,
+    instrLabel: "Cheque / NEFT UTR",
+    recital: (d) => `The nucleus of the joint family has been constituted by an irrevocable gift made by ${d.donorName}, ${d.donorRel} of the Karta, who is not a member of this joint family, made expressly in favour of the joint family and not in favour of the Karta or any member in his or her individual capacity, vide ${d.donorInstr}${d.donorDate ? " dated " + d.donorDate : ""}${d.donorBank ? " drawn on " + d.donorBank : ""}.`,
+    docBTitle: "DEED OF GIFT TO THE HINDU UNDIVIDED FAMILY",
+    docBSub: "Declaration of gift by the donor in favour of the HUF"
+  },
+  inheritedIndividual: {
+    label: "Inherited by the Karta in his own name, then put into the HUF",
+    level: "risk", verdict: "High risk. This is blending, and it clubs.",
+    body: "Property inherited from a father under s.8 of the Hindu Succession Act is the heir's <strong>individual</strong> property — the Supreme Court settled this in <em>CWT v. Chander Sen</em> (1986). Putting it into the HUF is therefore a voluntary conversion by a member, and the income comes straight back to the Karta's own return, permanently.",
+    cite: "CWT v. Chander Sen (1986) 161 ITR 370 (SC) · Income-tax Act, 2025 s.99 (old s.64(2)).",
+    donor: true, giftDoc: true,
+    instrLabel: "Succession / transmission reference",
+    recital: (d) => `The Karta has thrown into the common stock of the joint family property inherited by him from ${d.donorName || "his predecessor-in-interest"} under ${d.donorInstr || "intestate succession"}, with the intention of abandoning all separate claims thereto. <strong>The parties record that they have been advised that income arising from property so converted may be clubbed in the hands of the Karta, and have taken independent professional advice in that regard.</strong>`,
+    docBTitle: "DECLARATION OF BLENDING INTO THE COMMON STOCK",
+    docBSub: "Conversion of separate property — clubbing consequences acknowledged"
+  },
+  giftMember: {
+    label: "Gift from a member of this HUF (including the Karta)",
+    level: "risk", verdict: "High risk. The income comes back to the donor.",
+    body: "The HUF will hold the asset on its balance sheet, but every rupee of income it throws off is added back to the donor member's individual return. This defeats the entire purpose of the exercise. Take the corpus from a non-member instead.",
+    cite: "Income-tax Act, 2025 s.99 (old s.64(2)) — transfer to an HUF by a member, without adequate consideration.",
+    donor: true, giftDoc: true,
+    instrLabel: "Cheque / NEFT UTR",
+    recital: (d) => `The nucleus of the joint family has been constituted by a gift made by ${d.donorName}, being a member of this joint family, vide ${d.donorInstr}${d.donorDate ? " dated " + d.donorDate : ""}. <strong>The parties record that they have been advised that the income arising from the property so transferred is liable to be clubbed in the hands of the said member, and have taken independent professional advice in that regard.</strong>`,
+    docBTitle: "DEED OF GIFT TO THE HINDU UNDIVIDED FAMILY",
+    docBSub: "Gift by a member — clubbing consequences acknowledged"
+  }
+};
+
+/* Coparcenary is acquired BY BIRTH (or by valid adoption). Anyone who enters the family by
+   marriage is a member only — and a step-child is not a coparcener unless legally adopted.
+   "Daughter-in-law" contains "daughter", so this exclusion must be tested FIRST. */
+const NOT_BY_BIRTH = /in[-\s]?law|wife|husband|spouse|widow|bahu|\bstep|\bmother\b|\bgrandmother\b/i;
+const COPARCENER_RELATIONS = ["son","daughter","grandson","granddaughter","brother","sister","child"];
+
+/* ================= state ================= */
+let people = [
+  { name:"", rel:"Wife",     age:"", role:"", guardian:"" },
+  { name:"", rel:"Son",      age:"", role:"", guardian:"" },
+  { name:"", rel:"Daughter", age:"", role:"", guardian:"" }
+];
+let assets = [
+  { kind:"Cash / bank balance", desc:"", ref:"", value:"" },
+  { kind:"Fixed deposit",       desc:"", ref:"", value:"" }
+];
+let activeDoc = "A";
+
+const FIELDS = ["execCity","execState","execDate","constDate","hufName","hufAddress","stampValue",
+  "kName","kFather","kAge","kPan","kAad","kAddr","src","donorName","donorRel","donorPan",
+  "donorInstr","donorDate","donorBank","hufBank","hufAcct","w1n","w1a","w1i","w2n","w2a","w2i"];
+
+const $ = id => document.getElementById(id);
+const v = id => ($(id) ? $(id).value.trim() : "");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const blank = (val, ph) => val ? esc(val) : `<span style="color:#a09781">[${ph}]</span>`;
+
+/* ================= helpers ================= */
+function inr(n){
+  if (!isFinite(n)) return "0";
+  const s = Math.round(n).toString();
+  if (s.length <= 3) return s;
+  const last3 = s.slice(-3), rest = s.slice(0, -3);
+  return rest.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + last3;
+}
+
+const ONES = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve",
+  "Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+const TENS = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+
+function under100(n){ return n < 20 ? ONES[n] : (TENS[Math.floor(n/10)] + (n%10 ? " " + ONES[n%10] : "")); }
+function under1000(n){
+  const h = Math.floor(n/100), r = n%100;
+  return (h ? ONES[h] + " Hundred" + (r ? " and " : "") : "") + (r ? under100(r) : "");
+}
+function words(n){
+  n = Math.round(n);
+  if (n === 0) return "Nil";
+  const parts = [];
+  const cr = Math.floor(n/10000000); n %= 10000000;
+  const lk = Math.floor(n/100000);   n %= 100000;
+  const th = Math.floor(n/1000);     n %= 1000;
+  if (cr) parts.push(under1000(cr) + " Crore");
+  if (lk) parts.push(under1000(lk) + " Lakh");
+  if (th) parts.push(under1000(th) + " Thousand");
+  if (n)  parts.push(under1000(n));
+  return parts.join(" ");
+}
+
+function longDate(iso){
+  if (!iso) return null;
+  const d = new Date(iso + "T00:00:00");
+  if (isNaN(d)) return null;
+  const M = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const day = d.getDate();
+  const sfx = (day>3 && day<21) ? "th" : (["th","st","nd","rd"][day%10] || "th");
+  return `${day}${sfx} day of ${M[d.getMonth()]}, ${d.getFullYear()}`;
+}
+const shortDate = iso => longDate(iso) ? longDate(iso).replace(/^(\d+)\w+ day of /, "$1 ") : "";
+
+function roleFor(p){
+  if (p.role) return p.role;                       // explicit override wins
+  const r = (p.rel || "").toLowerCase().trim();
+  if (NOT_BY_BIRTH.test(r)) return "Member";        // tested first — see note above
+  return COPARCENER_RELATIONS.some(x => r.includes(x)) ? "Coparcener" : "Member";
+}
+const isMinor = p => p.age !== "" && Number(p.age) < 18;
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1900);
+}
+
+/* ================= rail rendering ================= */
+function renderPeople(){
+  const box = $("people"); box.innerHTML = "";
+  people.forEach((p, i) => {
+    const role = roleFor(p);
+    const d = document.createElement("div");
+    d.className = "person"; d.dataset.role = role;
+    d.innerHTML =
+      `<div class="person-top">
+         <span class="rolechip">${role}</span>
+         <button class="x" title="Remove" onclick="delPerson(${i})">&times;</button>
+       </div>
+       <label class="f">Full legal name</label>
+       <input value="${esc(p.name)}" oninput="setPerson(${i},'name',this.value)">
+       <div class="grid3">
+         <div><label class="f">Relation</label><input value="${esc(p.rel)}" oninput="setPerson(${i},'rel',this.value)"></div>
+         <div><label class="f">Age</label><input type="number" value="${esc(p.age)}" oninput="setPerson(${i},'age',this.value)"></div>
+         <div><label class="f">Status</label>
+           <select onchange="setPerson(${i},'role',this.value)">
+             <option value="" ${!p.role?"selected":""}>Auto</option>
+             <option value="Coparcener" ${p.role==="Coparcener"?"selected":""}>Coparcener</option>
+             <option value="Member" ${p.role==="Member"?"selected":""}>Member</option>
+           </select>
+         </div>
+       </div>
+       ${isMinor(p) ? `<label class="f">Minor — natural guardian who signs</label>
+         <input value="${esc(p.guardian)}" placeholder="Name of father / mother"
+                oninput="setPerson(${i},'guardian',this.value)">
+         <p class="hint">A minor coparcener signs through a natural guardian and cannot demand partition, though a suit may be brought on the minor's behalf if property is wrongfully alienated.</p>` : ""}`;
+    box.appendChild(d);
+  });
+}
+
+function renderAssets(){
+  const box = $("assets"); box.innerHTML = "";
+  assets.forEach((a, i) => {
+    const d = document.createElement("div");
+    d.className = "person"; d.dataset.role = "Coparcener";
+    d.innerHTML =
+      `<div class="person-top">
+         <span class="rolechip">Item ${i+1}</span>
+         <button class="x" title="Remove" onclick="delAsset(${i})">&times;</button>
+       </div>
+       <label class="f">Nature of asset</label>
+       <select onchange="setAsset(${i},'kind',this.value)">
+         ${["Cash / bank balance","Fixed deposit","Mutual fund units","Listed shares","Bonds / debentures",
+            "Gold / bullion","Immovable property","Other"]
+            .map(k => `<option ${a.kind===k?"selected":""}>${k}</option>`).join("")}
+       </select>
+       <label class="f">Particulars</label>
+       <input value="${esc(a.desc)}" placeholder="e.g. 5-yr FD with SBI, Sector 7 branch"
+              oninput="setAsset(${i},'desc',this.value)">
+       <div class="grid2">
+         <div><label class="f">Folio / receipt no.</label>
+           <input value="${esc(a.ref)}" oninput="setAsset(${i},'ref',this.value)"></div>
+         <div><label class="f">Value (₹)</label>
+           <input type="number" value="${esc(a.value)}" oninput="setAsset(${i},'value',this.value)"></div>
+       </div>
+       ${a.kind === "Immovable property" ? `<p class="hint" style="color:#e0a0a8">
+         Blending immovable property can change both the stamp duty payable and whether the
+         instrument needs registration under s.17 of the Registration Act. Do not execute this
+         without an advocate's view on your State's position.</p>` : ""}`;
+    box.appendChild(d);
+  });
+}
+
+function totalCorpus(){ return assets.reduce((s, a) => s + (parseFloat(a.value) || 0), 0); }
+
+/* ================= document builders ================= */
+function facts(){
+  const src = SOURCES[v("src")] || SOURCES.ancestral;
+  const kName = v("kName");
+  let huf = v("hufName");
+  if (!huf) huf = kName ? kName.toUpperCase() + " (HUF)" : "";
+  return {
+    src, kName, huf,
+    city: v("execCity") || "____",
+    state: v("execState") || "____",
+    execDate: longDate(v("execDate")) || "____ day of ____________, 20__",
+    constDate: longDate(v("constDate")),
+    kFather: v("kFather"), kAge: v("kAge"), kPan: v("kPan").toUpperCase(),
+    kAad: v("kAad"), kAddr: v("kAddr"), hufAddress: v("hufAddress"),
+    stamp: v("stampValue"),
+    donorName: v("donorName"), donorRel: v("donorRel"), donorPan: v("donorPan").toUpperCase(),
+    donorInstr: v("donorInstr"), donorDate: shortDate(v("donorDate")), donorBank: v("donorBank"),
+    hufBank: v("hufBank"), hufAcct: v("hufAcct"),
+    w1n: v("w1n"), w1a: v("w1a"), w1i: v("w1i"),
+    w2n: v("w2n"), w2a: v("w2a"), w2i: v("w2i"),
+    total: totalCorpus()
+  };
+}
+
+function band(f, label){
+  return `<div class="stamp-band">
+    <span>Non-judicial stamp paper &nbsp;<span class="val">${esc(f.stamp)}</span></span>
+    <span>${label}</span>
+    <span>${esc(f.city)}, ${esc(f.state)}</span>
+  </div>`;
+}
+
+function assetTable(f){
+  if (!assets.length) return "";
+  const rows = assets.map((a, i) =>
+    `<tr><td>${i+1}</td><td>${esc(a.kind)}</td>
+      <td>${blank(a.desc,"particulars")}</td>
+      <td>${a.ref ? esc(a.ref) : "&mdash;"}</td>
+      <td class="num">${a.value ? inr(parseFloat(a.value)) : "&mdash;"}</td></tr>`).join("");
+  return `<table>
+    <thead><tr><th style="width:6%">#</th><th style="width:22%">Nature</th>
+      <th>Particulars</th><th style="width:18%">Folio / ref.</th>
+      <th style="width:16%">Value (₹)</th></tr></thead>
+    <tbody>${rows}
+      <tr><th colspan="4" style="text-align:right">Total corpus</th>
+          <th class="num">${inr(f.total)}</th></tr></tbody></table>
+    <p style="font-size:13px"><em>Rupees ${words(f.total)} only.</em></p>`;
+}
+
+function peopleRows(){
+  if (!people.length) return "<li>[No members entered]</li>";
+  return people.map(p => {
+    const role = roleFor(p);
+    return `<li><strong>${blank(p.name,"member name")}</strong>, ${blank(p.rel,"relation")} of the Karta,
+      aged about ${p.age ? esc(p.age) + " years" : "[age]"} &mdash; <em>${role}</em>${
+      isMinor(p) ? `, a minor, represented herein by the natural guardian ${blank(p.guardian,"guardian")}` : ""}</li>`;
+  }).join("");
+}
+
+function signatures(includeKarta){
+  const cells = [];
+  if (includeKarta) {
+    const f = facts();
+    cells.push(`<div class="sigline"><span class="nm">${blank(f.kName,"Karta")}</span>
+      <div class="cap">Karta</div></div>`);
+  }
+  people.forEach(p => {
+    cells.push(`<div class="sigline"><span class="nm">${blank(p.name,"member name")}</span>
+      <div class="cap">${roleFor(p)}${isMinor(p) ? " &middot; through guardian " + (p.guardian || "____") : ""}</div></div>`);
+  });
+  return `<div class="signblock">${cells.join("")}</div>`;
+}
+
+function witnessBlock(f){
+  const one = (n, a, i, no) => `<div class="sigline">
+    <span class="nm">${no}. ${blank(n,"witness name")}</span>
+    <div class="cap">${a ? esc(a) : "[address]"} &middot; ID ending ${i ? esc(i) : "____"}</div></div>`;
+  return `<h2>Witnesses</h2><div class="signblock">
+    ${one(f.w1n,f.w1a,f.w1i,1)}${one(f.w2n,f.w2a,f.w2i,2)}</div>`;
+}
+
+function notarial(f){
+  return `<div class="attest">
+    <div class="ah">Notarial certificate / attestation</div>
+    <table style="font-size:12px"><tr>
+      <td><strong>Place:</strong> ${esc(f.city)}, ${esc(f.state)}</td>
+      <td><strong>Date:</strong> ____ / ____ / ________</td></tr>
+      <tr><td><strong>Register entry no.:</strong> ______________</td>
+      <td><strong>Book no.:</strong> ______ &nbsp; <strong>Page no.:</strong> ______</td></tr></table>
+    <p style="margin-top:8px;font-size:12px">Solemnly affirmed and signed before me by the executant(s),
+      identified by ______________________________, whom I personally know or who produced valid
+      government photo identification.</p>
+    <div style="margin-top:26px;text-align:right;font-size:12px">
+      ______________________________________<br>
+      <strong>NOTARY PUBLIC / ADVOCATE</strong><br>
+      Registration no.: ____________________</div></div>`;
+}
+
+/* ---- Document A: the declaration ---- */
+function docA(f){
+  return `<div class="sheet">
+    ${band(f, "Document A of 4")}
+    <div class="doc-title">Declaration of Hindu Undivided Family</div>
+    <div class="doc-sub">Recording a joint family already subsisting under Hindu law</div>
+
+    <p><strong>THIS DECLARATION</strong> is made at <strong>${esc(f.city)}, ${esc(f.state)}</strong>
+      on this <strong>${esc(f.execDate)}</strong> by:</p>
+
+    <p><strong>${blank(f.kName,"Name of Karta")}</strong>, ${f.kFather ? "S/o " + esc(f.kFather) + ", " : ""}
+      aged about ${f.kAge ? esc(f.kAge) : "[age]"} years, residing at ${blank(f.kAddr,"residential address")},
+      holding PAN ${blank(f.kPan,"PAN")}${f.kAad ? " and Aadhaar ending " + esc(f.kAad) : ""},
+      hereinafter referred to as the <strong>&ldquo;KARTA&rdquo;</strong>.</p>
+
+    <h2>1. The family</h2>
+    <p>The Karta and the persons named below are Hindus by religion and constitute a joint and
+      undivided Hindu family governed by the Mitakshara school of Hindu law and by the Hindu
+      Succession Act, 1956 as amended.</p>
+    <ol>${peopleRows()}</ol>
+    <p><em>Note on status:</em> under section 6 of the Hindu Succession Act, 1956 as substituted by
+      the Amendment Act of 2005, a daughter is a coparcener by birth in her own right in the same
+      manner as a son, and continues to be so after her marriage.</p>
+
+    <h2>2. This declaration records; it does not create</h2>
+    <p>A Hindu undivided family arises by operation of personal law and not by the act of parties.
+      ${f.constDate
+        ? `The family herein has subsisted since <strong>${esc(f.constDate)}</strong>, and all income
+           accruing to the family from that date is the income of the family notwithstanding the
+           later date of this instrument.`
+        : `The family herein has subsisted from the date recorded in the family's records, and all
+           income accruing from that date is the income of the family notwithstanding the later date
+           of this instrument.`}
+      This Declaration is executed to record that subsisting status for statutory, banking and
+      assessment purposes.</p>
+
+    <h2>3. Name and address</h2>
+    <p>The family shall be known and assessed under the name and style of
+      <strong>${blank(f.huf,"NAME (HUF)")}</strong>, with its address at
+      ${blank(f.hufAddress,"HUF address")}.</p>
+
+    <h2>4. The nucleus</h2>
+    <p>${f.src.recital(f)}</p>
+    ${assetTable(f)}
+    ${f.src.level === "risk" ? `<div class="caution"><strong>Recorded caution.</strong>
+      The route by which this nucleus reached the family attracts the clubbing provision at
+      section 99 of the Income-tax Act, 2025 (formerly section 64(2) of the Income-tax Act, 1961).
+      The executants confirm that they have been so advised and have taken independent professional
+      advice before execution.</div>` : ""}
+
+    <h2>5. Powers of the Karta</h2>
+    <p>The Karta is recognised as the manager of the family and is authorised to:</p>
+    <ol>
+      <li>apply for and hold a Permanent Account Number in the name of the family;</li>
+      <li>open, operate and close bank, demat and trading accounts in the name of the family
+        ${f.hufBank ? `, including with ${esc(f.hufBank)}${f.hufAcct ? " (A/c " + esc(f.hufAcct) + ")" : ""}` : ""};</li>
+      <li>invest, hold, manage and realise the movable assets of the family;</li>
+      <li>sign returns, receipts, agreements and statutory declarations on behalf of the family;</li>
+      <li>alienate, mortgage or encumber immovable property of the family <strong>only</strong> for
+        legal necessity, for the benefit of the estate, or in discharge of an indispensable
+        religious obligation, and not otherwise.</li>
+    </ol>
+    <div class="caution">Clause 5(v) is a limit, not a formality. Under Mitakshara law an alienation
+      outside those three heads is voidable at the instance of any coparcener, including one who was
+      a minor when it was made. Stating the limit in the deed protects the family's later
+      transactions from being reopened.</div>
+
+    <h2>6. Rights of the members</h2>
+    <p>Every coparcener holds an undivided interest in the family property by birth, which fluctuates
+      with births and deaths in the family, and is entitled to demand partition. Members who are not
+      coparceners are entitled to maintenance out of the family property and to a share on partition
+      as provided by law. No member's interest is diminished, released or waived by this Declaration.</p>
+
+    <p style="margin-top:20px"><strong>IN WITNESS WHEREOF</strong> the Karta and the coparceners and
+      members named above have signed this Declaration at the place and on the date first written above.</p>
+
+    ${signatures(true)}
+    ${witnessBlock(f)}
+    ${notarial(f)}
+  </div>`;
+}
+
+/* ---- Document B: corpus record ---- */
+function docB(f){
+  const s = f.src;
+  const body = s.giftDoc
+    ? `<p><strong>${blank(f.donorName,"Donor / testator")}</strong>
+         ${f.donorRel ? ", " + esc(f.donorRel) + " of the Karta," : ","}
+         ${f.donorPan ? "holding PAN " + esc(f.donorPan) + "," : ""} does hereby declare:</p>
+       <ol>
+         <li>That the assets described in the Schedule below have been made over to
+           <strong>${blank(f.huf,"NAME (HUF)")}</strong> vide ${blank(f.donorInstr,"instrument reference")}
+           ${f.donorDate ? "dated " + esc(f.donorDate) : ""}${f.donorBank ? ", drawn on " + esc(f.donorBank) : ""}.</li>
+         <li>That the same is made <strong>in favour of the Hindu undivided family as such</strong>,
+           and not in favour of the Karta or any member in his or her individual capacity, and the
+           declarant retains no right, title, interest or power of revocation therein.</li>
+         <li>That the said sum shall form part of the corpus of the family, to be held, invested and
+           applied by the Karta for the benefit of its members, and all income arising therefrom
+           shall belong to the family, subject to the statutory position recorded below.</li>
+       </ol>`
+    : `<p>The Karta of <strong>${blank(f.huf,"NAME (HUF)")}</strong> records that the assets described
+         in the Schedule below are ancestral coparcenary property already vested in and held by the
+         joint family, and that <strong>no transfer, gift or conveyance of separate property is
+         effected by this memorandum</strong>. It is a record of what the family already owns, made
+         for the purpose of the family's tax and banking records.</p>`;
+
+  return `<div class="sheet">
+    ${band(f, "Document B of 4")}
+    <div class="doc-title">${s.docBTitle}</div>
+    <div class="doc-sub">${s.docBSub}</div>
+    ${body}
+    <h2>Schedule of assets forming the corpus</h2>
+    ${assetTable(f)}
+    <h2>Statutory position recorded</h2>
+    <div class="caution"><strong>${s.verdict}</strong><br>${s.body}<br><br>${s.cite}</div>
+    <p style="margin-top:18px">Executed at ${esc(f.city)}, ${esc(f.state)} on ${esc(f.execDate)}.</p>
+    <div class="signblock">
+      ${s.giftDoc ? `<div class="sigline"><span class="nm">${blank(f.donorName,"Donor")}</span>
+        <div class="cap">Donor / declarant</div></div>` : ""}
+      <div class="sigline"><span class="nm">${blank(f.kName,"Karta")}</span>
+        <div class="cap">Karta, for and on behalf of the family</div></div>
+    </div>
+    ${witnessBlock(f)}
+  </div>`;
+}
+
+/* ---- Document C: acceptance ---- */
+function docC(f){
+  return `<div class="sheet">
+    ${band(f, "Document C of 4")}
+    <div class="doc-title">Acceptance and Receipt by the Karta</div>
+    <div class="doc-sub">To accompany the HUF's PAN application and bank account opening</div>
+
+    <p>I, <strong>${blank(f.kName,"Name of Karta")}</strong>, Karta of
+      <strong>${blank(f.huf,"NAME (HUF)")}</strong>, do hereby acknowledge and declare:</p>
+    <ol>
+      <li>That I have received into the corpus of the family the assets described in the Schedule to
+        Document B, aggregating <strong>₹${inr(f.total)}/- (Rupees ${words(f.total)} only)</strong>,
+        and I accept the same for and on behalf of the family.</li>
+      <li>That the said assets are held by me in my capacity as Karta and not in my individual
+        capacity, and shall be applied solely for the benefit of the family.</li>
+      <li>That the family's funds shall be kept separate from my personal funds and shall be routed
+        exclusively through the family's own bank account
+        ${f.hufBank ? "with " + esc(f.hufBank) : ""}${f.hufAcct ? " bearing A/c no. " + esc(f.hufAcct) : ""}.</li>
+      <li>That I shall cause returns of income to be filed in the name of the family and shall
+        maintain such books and records as the family's affairs require.</li>
+      <li>That the particulars stated in Documents A and B are true to my knowledge and belief.</li>
+    </ol>
+
+    <div class="caution"><strong>Why clause 3 matters more than it looks.</strong> Commingling the
+      family's money with the Karta's own is the most common way an HUF's separate status is
+      questioned on assessment. One dedicated account, from the first rupee, is the cheapest
+      protection available.</div>
+
+    <p style="margin-top:18px">Declared at ${esc(f.city)}, ${esc(f.state)} on ${esc(f.execDate)}.</p>
+    <div class="signblock">
+      <div class="sigline"><span class="nm">${blank(f.kName,"Karta")}</span>
+        <div class="cap">Karta &middot; specimen signature</div></div>
+      <div class="sigline"><span class="nm">&nbsp;</span>
+        <div class="cap">Karta &middot; specimen signature (repeat for bank)</div></div>
+    </div>
+    ${notarial(f)}
+  </div>`;
+}
+
+/* ---- Document D: succession annexure ---- */
+function docD(f){
+  const coparceners = people.filter(p => roleFor(p) === "Coparcener");
+  const eldest = coparceners
+    .filter(p => p.age !== "")
+    .sort((a,b) => Number(b.age) - Number(a.age))[0];
+
+  return `<div class="sheet">
+    ${band(f, "Document D of 4")}
+    <div class="doc-title">Annexure on Succession and Continuity</div>
+    <div class="doc-sub">A memorandum for the family — not a testamentary instrument</div>
+
+    <p>This annexure records, for the guidance of the family, the legal position that will apply on
+      the death of the Karta or of any coparcener of
+      <strong>${blank(f.huf,"NAME (HUF)")}</strong>. It confers no rights and takes away none.
+      It exists so that the family is not learning this at the worst possible moment.</p>
+
+    <h2>1. The family does not end</h2>
+    <p>The death of a coparcener, including the Karta, does not dissolve the joint family or the
+      coparcenary. The family continues to be assessed under the same Permanent Account Number.
+      Until a coparcener claims partition and it is recognised, the family remains assessable as
+      such.</p>
+
+    <h2>2. The Karta's own share does not pass by survivorship</h2>
+    <p>Under section 6(3) of the Hindu Succession Act, 1956, the interest of a deceased coparcener
+      devolves by testamentary or intestate succession and <em>not</em> by survivorship. A notional
+      partition is deemed to occur immediately before the death, solely to measure the deceased's
+      share. That measured share then passes to the Class I heirs &mdash; the widow, the mother, and
+      all sons and daughters equally.</p>
+    <div class="caution"><strong>The trap.</strong> A Karta may bequeath only his own undivided
+      interest. He cannot will away the family's property, and any will that purports to do so will
+      be read down. If provision for a particular person is intended, it must be made from the
+      individual estate, not from the corpus.</div>
+
+    <h2>3. Who becomes the next Karta</h2>
+    <p>Kartaship passes by operation of law to the senior-most surviving coparcener, who may be a
+      daughter. It is not an office in the gift of the outgoing Karta, and this annexure does not
+      purport to appoint anyone. Recorded here for the family's information only:
+      ${eldest && eldest.name
+        ? `on the facts entered today, the senior-most coparcener after the Karta is
+           <strong>${esc(eldest.name)}</strong>.`
+        : `enter ages for the coparceners in the tool and this line will identify the senior-most
+           coparcener on today's facts.`}
+      The family may by consensus request a different coparcener to act, and such consensus should
+      be recorded in writing and lodged with the bank.</p>
+    <p>Courts have upheld a daughter acting as Karta. The tax statute has not been amended in terms
+      on this point, so a family with a daughter-Karta should keep its documentation unusually
+      complete and take specific professional advice.</p>
+
+    <h2>4. Steps the family must take on the Karta's death</h2>
+    <ol>
+      <li>Obtain the death certificate; do not surrender the family's PAN, which continues.</li>
+      <li>Execute a memorandum recording the identity of the successor Karta, signed by all adult
+        coparceners and members.</li>
+      <li>Lodge that memorandum with the bank together with the successor's specimen signature, a
+        fresh KYC set and the indemnity the bank requires; the account continues, it is not reopened.</li>
+      <li>Update the Karta's details on the income-tax portal against the family's existing PAN.</li>
+      <li>Deal separately, and under the individual estate, with the deceased's own assets and with
+        the Class I heirs' entitlement measured by the notional partition.</li>
+    </ol>
+
+    <h2>5. If the family decides to divide</h2>
+    <p>Under Hindu law a partition may be partial as to property or as to persons. <strong>For tax
+      it may not.</strong> Section 171(9) of the Income-tax Act, 1961 &mdash; carried forward into
+      the Income-tax Act, 2025 &mdash; deems every partial partition after 31 December 1978 to be no
+      partition at all in an HUF previously assessed as such. The department continues to assess the
+      undivided family, and every member remains jointly and severally liable for its tax.</p>
+    <p>Only a <strong>total partition</strong>, by division of property by metes and bounds, claimed
+      before and recognised by the Assessing Officer, brings the family to a clean close. Distribution
+      of capital assets on partition is not treated as a transfer, so no capital gains arise on the
+      division itself.</p>
+    <div class="caution"><strong>Practical consequence.</strong> There is no tidy way to pay off one
+      heir and keep the rest of the family running. Anyone who tells you otherwise is describing
+      Hindu law and ignoring the tax statute. Plan the exit as all-or-nothing.</div>
+
+    <h2>6. Bank nominations are not succession</h2>
+    <p>A nominee on a family deposit receives the money as a trustee for those entitled under
+      succession law, and does not become its owner. Nominations should be kept current, but they
+      settle nothing about who ultimately takes.</p>
+
+    <p style="margin-top:20px">Acknowledged by the family at ${esc(f.city)}, ${esc(f.state)} on
+      ${esc(f.execDate)}.</p>
+    ${signatures(true)}
+  </div>`;
+}
+
+/* ================= main render ================= */
+function render(){
+  const key = v("src") || "ancestral";
+  const s = SOURCES[key] || SOURCES.ancestral;
+
+  const vd = $("verdict");
+  vd.dataset.level = s.level;
+  vd.innerHTML = `<div class="vhead">${s.level === "clean" ? "Clean route" : s.level === "caution" ? "Proceed with care" : "High risk"}
+      &nbsp;&middot;&nbsp; ${esc(s.verdict)}</div><p>${s.body}</p><cite>${s.cite}</cite>`;
+
+  $("donorWrap").style.display = s.donor ? "" : "none";
+  $("instrLbl").textContent = s.instrLabel;
+
+  const tot = totalCorpus();
+  $("totalOut").value = "₹ " + inr(tot);
+  $("wordsOut").textContent = "Rupees " + words(tot) + " only";
+
+  const f = facts();
+  $("docA").innerHTML = docA(f);
+  $("docB").innerHTML = docB(f);
+  $("docC").innerHTML = docC(f);
+  $("docD").innerHTML = docD(f);
+
+  const tabB = document.querySelector('#tabs .tab[data-doc="B"]');
+  if (tabB && tabB.lastChild && tabB.lastChild.nodeType === 3) {
+    tabB.lastChild.nodeValue = s.giftDoc ? "Corpus gift" : "Corpus record";
+  }
+
+  save();
+}
+
+/* ================= mutations ================= */
+function setPerson(i, k, val){ people[i][k] = val; if (k === "rel" || k === "age" || k === "role") renderPeople(); render(); }
+function addPerson(){ people.push({name:"",rel:"Son",age:"",role:"",guardian:""}); renderPeople(); render(); }
+function delPerson(i){ people.splice(i,1); renderPeople(); render(); }
+function setAsset(i, k, val){ assets[i][k] = val; if (k === "kind") renderAssets(); render(); }
+function addAsset(){ assets.push({kind:"Cash / bank balance",desc:"",ref:"",value:""}); renderAssets(); render(); }
+function delAsset(i){ assets.splice(i,1); renderAssets(); render(); }
+
+/* ================= tabs ================= */
+document.getElementById("tabs").addEventListener("click", e => {
+  const t = e.target.closest(".tab"); if (!t) return;
+  activeDoc = t.dataset.doc;
+  document.querySelectorAll("#tabs .tab").forEach(x => x.setAttribute("aria-selected", String(x === t)));
+  ["A","B","C","D"].forEach(d => { $("doc" + d).hidden = (d !== activeDoc); });
+});
+
+/* ================= output ================= */
+function printDoc(mode){
+  const ids = mode === "all" ? ["A","B","C","D"] : [activeDoc];
+  ["A","B","C","D"].forEach(d => $("doc" + d).classList.toggle("printing", ids.includes(d)));
+  window.print();
+  setTimeout(() => ["A","B","C","D"].forEach(d => $("doc" + d).classList.remove("printing")), 400);
+}
+
+function plainText(){
+  const el = $("doc" + activeDoc);
+  return (el.innerText || el.textContent).replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function copyText(){
+  const txt = plainText();
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt).then(() => toast("Document " + activeDoc + " copied"),
+      () => fallbackCopy(txt));
+  } else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  const ta = document.createElement("textarea");
+  ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast("Document " + activeDoc + " copied"); }
+  catch { toast("Copy blocked — select the text manually"); }
+  document.body.removeChild(ta);
+}
+
+function downloadFile(name, content, type){
+  const b = new Blob([content], {type});
+  const u = URL.createObjectURL(b);
+  const a = document.createElement("a");
+  a.href = u; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+function downloadText(){
+  const nm = (v("kName") || "HUF").replace(/\s+/g, "_");
+  downloadFile(`${nm}_HUF_Doc_${activeDoc}.txt`, plainText(), "text/plain;charset=utf-8");
+}
+
+/* ================= persistence ================= */
+const KEY = "huf_deed_suite_v1";
+function snapshot(){
+  const o = {people, assets, fields:{}};
+  FIELDS.forEach(id => { if ($(id)) o.fields[id] = $(id).value; });
+  return o;
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch(e){} }
+function load(){
+  let o; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){ return false; }
+  if (!o) return false;
+  apply(o); return true;
+}
+function apply(o){
+  if (Array.isArray(o.people) && o.people.length) people = o.people;
+  if (Array.isArray(o.assets) && o.assets.length) assets = o.assets;
+  if (o.fields) FIELDS.forEach(id => { if ($(id) && o.fields[id] !== undefined) $(id).value = o.fields[id]; });
+  renderPeople(); renderAssets(); render();
+}
+function exportJSON(){
+  const nm = (v("kName") || "HUF").replace(/\s+/g, "_");
+  downloadFile(`${nm}_HUF_entries.json`, JSON.stringify(snapshot(), null, 2), "application/json");
+  toast("Entries downloaded");
+}
+function importJSON(e){
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => { try { apply(JSON.parse(r.result)); toast("Entries restored"); }
+    catch { toast("That file could not be read"); } };
+  r.readAsText(file); e.target.value = "";
+}
+function wipe(){
+  if (!confirm("Clear every entry in this browser? This cannot be undone.")) return;
+  localStorage.removeItem(KEY); location.reload();
+}
+
+/* ================= init ================= */
+(function init(){
+  const sel = $("src");
+  sel.innerHTML = Object.entries(SOURCES)
+    .map(([k, s]) => `<option value="${k}">${s.label}</option>`).join("");
+
+  $("execDate").value = new Date().toISOString().slice(0,10);
+
+  FIELDS.forEach(id => {
+    const el = $(id); if (!el) return;
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+
+  if (!load()) { renderPeople(); renderAssets(); render(); }
+})();
+</script>
+</body>
+</html>
