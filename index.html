@@ -87,6 +87,12 @@
                      "Read this first" footnote link moved up into that navigation. The deed
                      workbench itself is unchanged.
 
+  v1.2  17-Dec-2026  Corpus source D (gift from a non-member) moved from clean to amber, "To confirm":
+                     an HUF's only relatives for gift tax are its members, so gifts above Rs.50,000 in
+                     a year from anyone else, the Karta's parents included, may be taxed as its income.
+                     Source E no longer recommends D without that warning. Two pages added to the
+                     navigation: karta/succession/ and karta/questions/.
+
   DEPENDENCIES    : None. Single file, offline-capable, no CDN, no build step,
                     no framework. Persistence via localStorage only.
 
@@ -379,6 +385,8 @@
     <a href="karta/verifying-returns/" target="_blank" rel="noopener">Verifying returns</a>
     <a href="karta/duties/" target="_blank" rel="noopener">Duties</a>
     <a href="karta/delegation/" target="_blank" rel="noopener">Delegation</a>
+    <a href="karta/succession/" target="_blank" rel="noopener">If the Karta dies</a>
+    <a href="karta/questions/" target="_blank" rel="noopener">Questions for your CA</a>
     <div class="sitesearch" role="search">
       <label class="sr-only" for="siteq">Search all pages</label>
       <input type="search" id="siteq" placeholder="Search all pages, e.g. abroad, gift, daughter" autocomplete="off" aria-controls="hits">
@@ -597,9 +605,9 @@ const SOURCES = {
   },
   giftNonMember: {
     label: "Gift from a relative who is NOT a member of this HUF",
-    level: "clean", verdict: "Clean for clubbing. Watch the receipt threshold.",
-    body: "A gift from the Karta's father or mother is the standard route — they are relatives of the members but not members of <em>this</em> HUF, so nothing is clubbed. The gift deed must name the HUF as donee, not the Karta.",
-    cite: "Caution: an HUF's “relatives” for the gift-receipt rule are its own members. Take advice before accepting a large sum from a non-member.",
+    level: "caution", verdict: "To confirm with your CA. The gift itself may be taxed.",
+    body: "A gift from someone outside this HUF, such as the Karta's father or mother, is not clubbed. But for gift tax an HUF's only “relatives” are its own members. So once gifts from non-members cross <strong>₹50,000 in a year</strong>, they may be taxed as the HUF's own income. Ask your CA before accepting. If the gift goes ahead, the deed must name the HUF as donee, not the Karta.",
+    cite: "To confirm · Income-tax Act, 2025, s.92 (formerly s.56(2)(x) of the 1961 Act). Clubbing: s.99 (formerly s.64(2)).",
     donor: true, giftDoc: true,
     instrLabel: "Cheque / NEFT UTR",
     recital: (d) => `The nucleus of the joint family has been constituted by an irrevocable gift made by ${d.donorName}, ${d.donorRel} of the Karta, who is not a member of this joint family, made expressly in favour of the joint family and not in favour of the Karta or any member in his or her individual capacity, vide ${d.donorInstr}${d.donorDate ? " dated " + d.donorDate : ""}${d.donorBank ? " drawn on " + d.donorBank : ""}.`,
@@ -620,7 +628,7 @@ const SOURCES = {
   giftMember: {
     label: "Gift from a member of this HUF (including the Karta)",
     level: "risk", verdict: "High risk. The income comes back to the donor.",
-    body: "The HUF will hold the asset on its balance sheet, but every rupee of income it throws off is added back to the donor member's individual return. This defeats the entire purpose of the exercise. Take the corpus from a non-member instead.",
+    body: "The HUF will hold the asset on its balance sheet, but every rupee of income it throws off is added back to the donor member's individual return. This defeats the entire purpose of the exercise. A gift from a non-member avoids clubbing, but may itself be taxed above ₹50,000 in a year. Ask your CA before choosing either route.",
     cite: "Income-tax Act, 2025 s.99 (old s.64(2)) — transfer to an HUF by a member, without adequate consideration.",
     donor: true, giftDoc: true,
     instrLabel: "Cheque / NEFT UTR",
@@ -1278,7 +1286,7 @@ function wipe(){
    To include a new page, add it to PAGES. Nothing typed here or in the deed form leaves the browser. */
 (function(){
   const PAGES = [["rights/","Rights and powers"],["karta/","Karta as manager"],["karta/verifying-returns/","Verifying returns"],
-                 ["karta/duties/","Duties"],["karta/delegation/","Delegation"]];
+                 ["karta/duties/","Duties"],["karta/delegation/","Delegation"],["karta/succession/","If the Karta dies"],["karta/questions/","Questions for your CA"]];
   const q = document.getElementById("siteq"), box = document.getElementById("hits");
   let items = null, loading = null, failed = 0, timer = null;
   const clean = s => s.replace(/\s+/g," ").trim();

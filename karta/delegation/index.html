@@ -4,7 +4,7 @@
 <!--
   What Can the Karta Hand Over? Delegation in an HUF
   Part of the karta/ section, created 17 DEC 2026 at Vipul Anand's request. Structure adopted by him the same day:
-  karta/ (hub) > verifying-returns/ · duties/ · delegation/. rights/ stays as it is.
+  karta/ (hub) > verifying-returns/ · duties/ · delegation/ · succession/ · questions/.
   · Language: simple enough for a layman or a member of the HUF, and still useful to an advocate, CA or accountant.
     Plain answer first; section numbers and cases go in the "For your CA or advocate" notes.
   · Follows the design guidelines listed at the top of rights/index.html, and reuses its styles and scripts.
@@ -194,6 +194,17 @@ aside.pro .lbl{color:var(--muted)}
 .qa .ans{padding:.4rem 0 .2rem 1.1rem;color:var(--muted)}
 .qa .ans b{color:var(--ink)}
 .next{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;border-top:1px solid var(--line);padding-top:1rem;margin-top:1.6rem}
+blockquote{margin:0 0 .8rem;border-left:4px solid var(--clay);padding:.1rem 0 .1rem 1.1rem;font-family:var(--serif);font-size:1.12rem;line-height:1.6}
+.tplbar{display:flex;gap:.6rem;flex-wrap:wrap}
+.tpl{background:#fff;color:#1b1a18;padding:1.6rem 1.5rem;border-radius:.3rem;font-family:Georgia,"Times New Roman",serif;font-size:1rem;line-height:1.75}
+.tpl h3{text-align:center;font-size:1.2rem;margin:0 0 1rem;color:#1b1a18}
+.tpl .bl{display:inline-block;min-width:15rem;max-width:100%;border-bottom:1px solid #555;height:1.1em;vertical-align:baseline}
+.tpl .bl.s{min-width:8rem}
+.tpl table{margin:.6rem 0 1rem;font-size:.92rem;table-layout:fixed}
+.tpl th,.tpl td{border:1px solid #777;padding:.4rem .5rem;color:#1b1a18;text-transform:none;letter-spacing:0}
+.cks li.qq{display:block;padding:.7rem 0}
+.wr{display:none}
+@media (max-width:600px){.tpl{padding:1.1rem .9rem}.tpl .bl{min-width:9rem}.tpl table,.tpl tbody,.tpl tr,.tpl td{width:auto}}
 @media (max-width:600px){.cks li{flex-wrap:wrap;gap:.1rem .7rem}.cks .pill{margin:0 0 .2rem 1.85rem}}
 @media print{
   :root{color-scheme:light}
@@ -203,6 +214,18 @@ aside.pro .lbl{color:var(--muted)}
   aside,.disclaimer,.pill{background:#fff!important;border-color:#777!important}
   .cks li,td,th{border-color:#bbb!important}
   .cks li,tr{break-inside:avoid}
+  .tplbar,#history{display:none}
+  .wr{display:block;margin:.3rem 0 .4rem 1.85rem}
+  .wr span{display:block;border-bottom:1px solid #999;height:2.1em;font-size:9pt;color:#555!important}
+  blockquote{color:#000}
+  #declaration,#letter{break-before:page}
+  .tpl{padding:0;font-size:11pt;line-height:1.5}
+  .tpl p,.tpl ol{margin-bottom:.5rem}.tpl td{padding:.28rem .5rem}
+  body.only-tpl *{visibility:hidden}
+  body.only-tpl .tpl.on,body.only-tpl .tpl.on *{visibility:visible}
+  body.only-tpl details.panel:not(:has(.tpl.on)),body.only-tpl header,body.only-tpl footer,body.only-tpl h1,body.only-tpl .answer,body.only-tpl .meta,body.only-tpl .next,body.only-tpl summary,body.only-tpl .tplbar,body.only-tpl details:has(.tpl.on) .body > p{display:none!important}
+  body.only-tpl details.panel{border:0;margin:0;break-before:auto!important}
+  body.only-tpl .body{border:0;padding:0}
 }
 </style>
 </head>
@@ -210,13 +233,13 @@ aside.pro .lbl{color:var(--muted)}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/" target="_blank" rel="noopener">HUF Deed Suite</a>
-  <nav aria-label="Site"><a href="/rights/" target="_blank" rel="noopener">Rights</a><a href="/karta/" target="_blank" rel="noopener">Karta as manager</a><a href="/karta/verifying-returns/" target="_blank" rel="noopener">Verifying returns</a><a href="/karta/duties/" target="_blank" rel="noopener">Duties</a><a href="/karta/delegation/" target="_blank" rel="noopener" aria-current=page>Delegation</a></nav>
+  <nav aria-label="Site"><a href="/rights/" target="_blank" rel="noopener">Rights</a><a href="/karta/" target="_blank" rel="noopener">Karta as manager</a><a href="/karta/verifying-returns/" target="_blank" rel="noopener">Verifying returns</a><a href="/karta/duties/" target="_blank" rel="noopener">Duties</a><a href="/karta/delegation/" target="_blank" rel="noopener" aria-current=page>Delegation</a><a href="/karta/succession/" target="_blank" rel="noopener">If the Karta dies</a><a href="/karta/questions/" target="_blank" rel="noopener">Questions</a></nav>
 </header>
 <main id="main">
 <p class="crumbs"><a href="/" target="_blank" rel="noopener">HUF Deed Suite</a> / <a href="/karta/" target="_blank" rel="noopener">Karta as manager</a> / Delegation</p>
 <h1>What can the Karta hand over?</h1>
 <p class="answer">The Karta can hand over work, but not the responsibility. And giving someone work to do is different from making that person the Karta.</p>
-<p class="meta">Prepared 17 December 2026. General reference only, not legal advice.</p>
+<p class="meta">Prepared 17 December 2026 · <strong>Last verified 17 December 2026</strong> · General reference, not legal advice.</p>
 <div class="tools" role="search">
   <label class="s"><span class="sr">Search this page</span>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B9B0A2" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -227,14 +250,14 @@ aside.pro .lbl{color:var(--muted)}
   <button type="button" id="expand">Expand all</button>
   <button type="button" id="collapse">Collapse all</button>
 </div>
-<nav class="toc" aria-label="Contents"><a href="#three" target="_blank" rel="noopener">Three different things</a> <a href="#can" target="_blank" rel="noopener">What can be handed over, and what can’t</a> <a href="#poa" target="_blank" rel="noopener">What a power of attorney does, and does not do</a> <a href="#another" target="_blank" rel="noopener">When can someone else act as Karta?</a> <a href="#scenarios" target="_blank" rel="noopener">Real-life situations</a> <a href="#write" target="_blank" rel="noopener">How to put it in writing</a> <a href="#drill" target="_blank" rel="noopener">Recall drill</a> <a href="#ask" target="_blank" rel="noopener">Questions for your advocate</a> <a href="#sources" target="_blank" rel="noopener">Sources</a> <a href="#glossary" target="_blank" rel="noopener">Glossary</a> <a href="#note" target="_blank" rel="noopener">Note</a></nav>
+<nav class="toc" aria-label="Contents"><a href="#three" target="_blank" rel="noopener">Three different things</a> <a href="#can" target="_blank" rel="noopener">What can be handed over, and what can’t</a> <a href="#poa" target="_blank" rel="noopener">What a power of attorney does, and does not do</a> <a href="#another" target="_blank" rel="noopener">When can someone else act as Karta?</a> <a href="#scenarios" target="_blank" rel="noopener">Real-life situations</a> <a href="#write" target="_blank" rel="noopener">How to put it in writing</a> <a href="#drill" target="_blank" rel="noopener">Recall drill</a> <a href="#ask" target="_blank" rel="noopener">Questions for your advocate</a> <a href="#sources" target="_blank" rel="noopener">Sources</a> <a href="#glossary" target="_blank" rel="noopener">Glossary</a> <a href="#note" target="_blank" rel="noopener">Note</a> <a href="#history" target="_blank" rel="noopener">Page history</a></nav>
 <details class="panel top-level" id="three" open>
   <summary><h2 class="st">Three different things</h2></summary>
   <div class="body"><p>Most confusion comes from mixing these up:</p><div class="tw"><table><thead><tr><th scope="col"></th><th scope="col">What it means</th><th scope="col">Example</th></tr></thead><tbody><tr><td><strong>1. Giving work</strong></td><td>Someone does a task for the Karta. The Karta still decides and still answers for it.</td><td>The son collects rent and keeps the accounts.</td></tr><tr><td><strong>2. The law names another person</strong></td><td>In a fixed situation, the law itself lets someone else act.</td><td>The wife verifies the tax return while the Karta is abroad.</td></tr><tr><td><strong>3. Someone else acts as Karta</strong></td><td>Another coparcener manages the family in the Karta’s place.</td><td>The Karta settles abroad and the younger brother takes charge, with no objection from the family.</td></tr></tbody></table></div></div>
 </details>
 <details class="panel top-level" id="can" open>
   <summary><h2 class="st">What can be handed over, and what can’t</h2></summary>
-  <div class="body"><div class="tw"><table><thead><tr><th scope="col">Work</th><th scope="col">Can it be handed over?</th><th scope="col">How</th></tr></thead><tbody><tr><td>Keeping accounts, filing papers, collecting documents</td><td><strong class="y">Yes</strong></td><td>A simple written note is enough.</td></tr><tr><td>Supervising the farm, shop or repairs; collecting rent</td><td><strong class="y">Yes</strong></td><td>In writing, with a money limit.</td></tr><tr><td>Preparing and uploading the tax return</td><td><strong class="y">Yes</strong></td><td>To the <abbr class="ab" tabindex="0" title="Chartered Accountant">CA</abbr> or an accountant.</td></tr><tr><td>Meeting the tax officer</td><td><strong class="y">Yes</strong></td><td>Written authority to a CA, an advocate, a relative or a regular employee. Not when the officer calls the Karta in person to answer on oath.</td></tr><tr><td>Fighting a court case</td><td><strong class="y">Yes, to an advocate</strong></td><td>The Karta signs the advocate’s authority and gives the instructions.</td></tr><tr><td>Operating the bank account</td><td><strong class="m">Depends on the bank</strong></td><td>Ask the bank for its own form.</td></tr><tr><td>Signing a sale deed that the Karta has already decided on</td><td><strong class="m">Only with care</strong></td><td>A specific power of attorney for that one property, drawn by an advocate.</td></tr><tr><td>Deciding to sell or mortgage family property</td><td><strong class="n">No</strong></td><td>The Karta must judge the family need.</td></tr><tr><td>Verifying the <abbr class="ab" tabindex="0" title="Hindu Undivided Family">HUF</abbr>’s tax return</td><td><strong class="n">No</strong></td><td>Only the two exceptions in the law. See <a href="/karta/verifying-returns/" rel="noopener" target="_blank">Verifying returns</a>.</td></tr><tr><td>Being answerable for the family’s affairs</td><td><strong class="n">No</strong></td><td>This stays with the Karta, whoever does the work.</td></tr></tbody></table></div><aside class="confirm"><span class="lbl">To confirm</span>The rows on bank accounts and on signing a sale deed depend on the bank’s rules and on state registration rules. Check both before acting.</aside><aside class="pro"><span class="lbl">For your CA or advocate</span>Tax representation: Section 515 of the Income-tax Act, 2025, which needs written authority and does not cover personal attendance for examination on oath under Section 246. Return: Section 265. Offences: Section 488.</aside></div>
+  <div class="body"><div class="tw"><table><thead><tr><th scope="col">Work</th><th scope="col">Can it be handed over?</th><th scope="col">How</th></tr></thead><tbody><tr><td>Keeping accounts, filing papers, collecting documents</td><td><strong class="y">Yes</strong></td><td>A simple written note is enough.</td></tr><tr><td>Supervising the farm, shop or repairs; collecting rent</td><td><strong class="y">Yes</strong></td><td>In writing, with a money limit.</td></tr><tr><td>Preparing and uploading the tax return</td><td><strong class="y">Yes</strong></td><td>To the <abbr class="ab" tabindex="0" title="Chartered Accountant">CA</abbr> or an accountant.</td></tr><tr><td>Meeting the tax officer</td><td><strong class="y">Yes</strong></td><td>Written authority to a CA, an advocate, a relative or a regular employee. Not when the officer calls the Karta in person to answer on oath.</td></tr><tr><td>Fighting a court case</td><td><strong class="y">Yes, to an advocate</strong></td><td>The Karta signs the advocate’s authority and gives the instructions.</td></tr><tr><td>Operating the bank account</td><td><strong class="m">Depends on the bank</strong></td><td>Ask the bank for its own form.</td></tr><tr><td>Signing a sale deed that the Karta has already decided on</td><td><strong class="m">Only with care</strong></td><td>A specific power of attorney for that one property, drawn by an advocate.</td></tr><tr><td>Deciding to sell or mortgage family property</td><td><strong class="n">No</strong></td><td>The Karta must judge the family need.</td></tr><tr><td>Verifying the <abbr class="ab" tabindex="0" title="Hindu Undivided Family">HUF</abbr>’s tax return</td><td><strong class="n">No</strong></td><td>Only the two exceptions in the law. See <a href="/karta/verifying-returns/" rel="noopener" target="_blank">Verifying returns</a>.</td></tr><tr><td>Being answerable for the family’s affairs</td><td><strong class="n">No</strong></td><td>This stays with the Karta, whoever does the work.</td></tr></tbody></table></div><aside class="confirm"><span class="lbl">To confirm</span>The rows on bank accounts and on signing a sale deed depend on the bank’s rules and on state registration rules. Check both before acting.</aside><aside class="pro"><span class="lbl">For your CA or advocate</span>In the Income-tax Act, 2025, with the 1961 Act number in brackets. Tax representation: Section 515 (288), which needs written authority and does not cover personal attendance for examination on oath under Section 246 (131). Return: Section 265 (140(b)). Offences: Section 488 (278C).</aside></div>
 </details>
 <details class="panel top-level" id="poa">
   <summary><h2 class="st">What a power of attorney does, and does not do</h2></summary>
@@ -272,7 +295,11 @@ aside.pro .lbl{color:var(--muted)}
   <summary><h2 class="st">Note</h2></summary>
   <div class="body"><div class="disclaimer"><p style="margin:0">This is a general reference, not legal advice. It follows the Mitakshara school of Hindu law, as it applies in Haryana. Please confirm any decision with a Chartered Accountant or a lawyer.</p></div></div>
 </details>
-<nav class="next" aria-label="Related pages"><a href="/rights/" target="_blank" rel="noopener">Rights and powers</a><a href="/karta/" target="_blank" rel="noopener">Karta as manager</a><a href="/karta/verifying-returns/" target="_blank" rel="noopener">Verifying returns</a><a href="/karta/duties/" target="_blank" rel="noopener">Duties</a><a href="/" target="_blank" rel="noopener">Deed tool</a></nav>
+<details class="panel top-level" id="history">
+  <summary><h2 class="st">Page history</h2></summary>
+  <div class="body"><ul><li><strong>17 December 2026:</strong> first published. Sources checked the same day.</li></ul></div>
+</details>
+<nav class="next" aria-label="Related pages"><a href="/rights/" target="_blank" rel="noopener">Rights and powers</a><a href="/karta/" target="_blank" rel="noopener">Karta as manager</a><a href="/karta/verifying-returns/" target="_blank" rel="noopener">Verifying returns</a><a href="/karta/duties/" target="_blank" rel="noopener">Duties</a><a href="/karta/succession/" target="_blank" rel="noopener">If the Karta dies</a><a href="/karta/questions/" target="_blank" rel="noopener">Questions for your CA</a><a href="/" target="_blank" rel="noopener">Deed tool</a></nav>
 </main>
 <footer class="foot">
   <p>Prepared by Vipul of Anand Agro Farms, Pehowa</p>

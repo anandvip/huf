@@ -4,7 +4,7 @@
 <!--
   Who Verifies the HUF’s Tax Return? Section 265 Explained
   Part of the karta/ section, created 17 DEC 2026 at Vipul Anand's request. Structure adopted by him the same day:
-  karta/ (hub) > verifying-returns/ · duties/ · delegation/. rights/ stays as it is.
+  karta/ (hub) > verifying-returns/ · duties/ · delegation/ · succession/ · questions/.
   · Language: simple enough for a layman or a member of the HUF, and still useful to an advocate, CA or accountant.
     Plain answer first; section numbers and cases go in the "For your CA or advocate" notes.
   · Follows the design guidelines listed at the top of rights/index.html, and reuses its styles and scripts.
@@ -194,6 +194,17 @@ aside.pro .lbl{color:var(--muted)}
 .qa .ans{padding:.4rem 0 .2rem 1.1rem;color:var(--muted)}
 .qa .ans b{color:var(--ink)}
 .next{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;border-top:1px solid var(--line);padding-top:1rem;margin-top:1.6rem}
+blockquote{margin:0 0 .8rem;border-left:4px solid var(--clay);padding:.1rem 0 .1rem 1.1rem;font-family:var(--serif);font-size:1.12rem;line-height:1.6}
+.tplbar{display:flex;gap:.6rem;flex-wrap:wrap}
+.tpl{background:#fff;color:#1b1a18;padding:1.6rem 1.5rem;border-radius:.3rem;font-family:Georgia,"Times New Roman",serif;font-size:1rem;line-height:1.75}
+.tpl h3{text-align:center;font-size:1.2rem;margin:0 0 1rem;color:#1b1a18}
+.tpl .bl{display:inline-block;min-width:15rem;max-width:100%;border-bottom:1px solid #555;height:1.1em;vertical-align:baseline}
+.tpl .bl.s{min-width:8rem}
+.tpl table{margin:.6rem 0 1rem;font-size:.92rem;table-layout:fixed}
+.tpl th,.tpl td{border:1px solid #777;padding:.4rem .5rem;color:#1b1a18;text-transform:none;letter-spacing:0}
+.cks li.qq{display:block;padding:.7rem 0}
+.wr{display:none}
+@media (max-width:600px){.tpl{padding:1.1rem .9rem}.tpl .bl{min-width:9rem}.tpl table,.tpl tbody,.tpl tr,.tpl td{width:auto}}
 @media (max-width:600px){.cks li{flex-wrap:wrap;gap:.1rem .7rem}.cks .pill{margin:0 0 .2rem 1.85rem}}
 @media print{
   :root{color-scheme:light}
@@ -203,6 +214,18 @@ aside.pro .lbl{color:var(--muted)}
   aside,.disclaimer,.pill{background:#fff!important;border-color:#777!important}
   .cks li,td,th{border-color:#bbb!important}
   .cks li,tr{break-inside:avoid}
+  .tplbar,#history{display:none}
+  .wr{display:block;margin:.3rem 0 .4rem 1.85rem}
+  .wr span{display:block;border-bottom:1px solid #999;height:2.1em;font-size:9pt;color:#555!important}
+  blockquote{color:#000}
+  #declaration,#letter{break-before:page}
+  .tpl{padding:0;font-size:11pt;line-height:1.5}
+  .tpl p,.tpl ol{margin-bottom:.5rem}.tpl td{padding:.28rem .5rem}
+  body.only-tpl *{visibility:hidden}
+  body.only-tpl .tpl.on,body.only-tpl .tpl.on *{visibility:visible}
+  body.only-tpl details.panel:not(:has(.tpl.on)),body.only-tpl header,body.only-tpl footer,body.only-tpl h1,body.only-tpl .answer,body.only-tpl .meta,body.only-tpl .next,body.only-tpl summary,body.only-tpl .tplbar,body.only-tpl details:has(.tpl.on) .body > p{display:none!important}
+  body.only-tpl details.panel{border:0;margin:0;break-before:auto!important}
+  body.only-tpl .body{border:0;padding:0}
 }
 </style>
 </head>
@@ -210,13 +233,13 @@ aside.pro .lbl{color:var(--muted)}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/" target="_blank" rel="noopener">HUF Deed Suite</a>
-  <nav aria-label="Site"><a href="/rights/" target="_blank" rel="noopener">Rights</a><a href="/karta/" target="_blank" rel="noopener">Karta as manager</a><a href="/karta/verifying-returns/" target="_blank" rel="noopener" aria-current=page>Verifying returns</a><a href="/karta/duties/" target="_blank" rel="noopener">Duties</a><a href="/karta/delegation/" target="_blank" rel="noopener">Delegation</a></nav>
+  <nav aria-label="Site"><a href="/rights/" target="_blank" rel="noopener">Rights</a><a href="/karta/" target="_blank" rel="noopener">Karta as manager</a><a href="/karta/verifying-returns/" target="_blank" rel="noopener" aria-current=page>Verifying returns</a><a href="/karta/duties/" target="_blank" rel="noopener">Duties</a><a href="/karta/delegation/" target="_blank" rel="noopener">Delegation</a><a href="/karta/succession/" target="_blank" rel="noopener">If the Karta dies</a><a href="/karta/questions/" target="_blank" rel="noopener">Questions</a></nav>
 </header>
 <main id="main">
 <p class="crumbs"><a href="/" target="_blank" rel="noopener">HUF Deed Suite</a> / <a href="/karta/" target="_blank" rel="noopener">Karta as manager</a> / Verifying returns</p>
 <h1>Who verifies the HUF’s tax return?</h1>
 <p class="answer">The Karta does. Another adult member can do it only when the Karta is out of India, or is mentally unable to look after his or her affairs.</p>
-<p class="meta">Prepared 17 December 2026. General reference only, not legal advice.</p>
+<p class="meta">Prepared 17 December 2026 · <strong>Last verified 17 December 2026</strong> · General reference, not legal advice.</p>
 <div class="tools" role="search">
   <label class="s"><span class="sr">Search this page</span>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B9B0A2" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -227,14 +250,14 @@ aside.pro .lbl{color:var(--muted)}
   <button type="button" id="expand">Expand all</button>
   <button type="button" id="collapse">Collapse all</button>
 </div>
-<nav class="toc" aria-label="Contents"><a href="#short" target="_blank" rel="noopener">The rule in short</a> <a href="#scenarios" target="_blank" rel="noopener">Real-life situations</a> <a href="#adult" target="_blank" rel="noopener">Who counts as “any other adult member”?</a> <a href="#poa" target="_blank" rel="noopener">Can the Karta give a power of attorney for this?</a> <a href="#how" target="_blank" rel="noopener">How it is done, and the 30-day limit</a> <a href="#wrong" target="_blank" rel="noopener">What if the wrong person verified it?</a> <a href="#year" target="_blank" rel="noopener">Which Act applies to which year?</a> <a href="#keep" target="_blank" rel="noopener">Papers to keep when someone else verifies</a> <a href="#why" target="_blank" rel="noopener">Why it matters</a> <a href="#drill" target="_blank" rel="noopener">Recall drill</a> <a href="#ask" target="_blank" rel="noopener">Questions for your CA</a> <a href="#sources" target="_blank" rel="noopener">Sources</a> <a href="#glossary" target="_blank" rel="noopener">Glossary</a> <a href="#note" target="_blank" rel="noopener">Note</a></nav>
+<nav class="toc" aria-label="Contents"><a href="#short" target="_blank" rel="noopener">The rule in short</a> <a href="#scenarios" target="_blank" rel="noopener">Real-life situations</a> <a href="#adult" target="_blank" rel="noopener">Who counts as “any other adult member”?</a> <a href="#poa" target="_blank" rel="noopener">Can the Karta give a power of attorney for this?</a> <a href="#how" target="_blank" rel="noopener">How it is done, and the 30-day limit</a> <a href="#wrong" target="_blank" rel="noopener">What if the wrong person verified it?</a> <a href="#year" target="_blank" rel="noopener">Which Act applies to which year?</a> <a href="#keep" target="_blank" rel="noopener">Papers to keep when someone else verifies</a> <a href="#why" target="_blank" rel="noopener">Why it matters</a> <a href="#drill" target="_blank" rel="noopener">Recall drill</a> <a href="#ask" target="_blank" rel="noopener">Questions for your CA</a> <a href="#sources" target="_blank" rel="noopener">Sources</a> <a href="#glossary" target="_blank" rel="noopener">Glossary</a> <a href="#note" target="_blank" rel="noopener">Note</a> <a href="#history" target="_blank" rel="noopener">Page history</a></nav>
 <details class="panel top-level" id="short" open>
   <summary><h2 class="st">The rule in short</h2></summary>
   <div class="body"><p>To “verify” a return is to confirm that what it says is true. It is the modern form of signing it. The law names the person who must do this for an <abbr class="ab" tabindex="0" title="Hindu Undivided Family">HUF</abbr>:</p><ul><li><strong>Normally:</strong> the Karta.</li><li><strong>If the Karta is absent from India:</strong> any other adult member of the family.</li><li><strong>If the Karta is mentally unable to manage his or her affairs:</strong> any other adult member of the family.</li></ul><p>There is no third exception. Being busy, travelling within India or being physically unwell is not on the list.</p><aside class="pro"><span class="lbl">For your <abbr class="ab" tabindex="0" title="Chartered Accountant">CA</abbr> or advocate</span>Section 265 of the Income-tax Act, 2025, Table, serial number 2. It carries forward Section 140(b) of the Income-tax Act, 1961 without a change in substance.</aside></div>
 </details>
 <details class="panel top-level" id="scenarios" open>
   <summary><h2 class="st">Real-life situations</h2></summary>
-  <div class="body"><div class="tw"><table><thead><tr><th scope="col">What has happened</th><th scope="col">Who verifies?</th><th scope="col">Why</th></tr></thead><tbody><tr><td>The Karta is at home and well</td><td>The Karta</td><td>This is the normal rule.</td></tr><tr><td>The Karta is busy, and the son usually does the online work</td><td>The Karta</td><td>The son may prepare and upload. The Karta must do the verifying step.</td></tr><tr><td>The Karta is in Mumbai for work</td><td>The Karta</td><td>Mumbai is in India, so the exception does not apply.</td></tr><tr><td>The Karta is visiting a daughter in Canada</td><td>Any other adult member may</td><td>The Karta is absent from India.</td></tr><tr><td>The Karta is in hospital with a fracture, but thinking clearly</td><td>The Karta</td><td>A physical illness is not an exception. Aadhaar <abbr class="ab" tabindex="0" title="One-Time Password">OTP</abbr> works from a hospital bed.</td></tr><tr><td>The Karta has advanced dementia</td><td>Any other adult member</td><td>The Karta is mentally unable to manage. Keep a medical certificate.</td></tr><tr><td>The Karta has died</td><td>The new Karta</td><td>Death is not “absence”. The family continues and the next Karta takes over.</td></tr><tr><td>The <abbr class="ab" tabindex="0" title="Chartered Accountant">CA</abbr> has prepared the whole return</td><td>The Karta</td><td>A CA can prepare and upload it. The CA does not verify it in place of the Karta.</td></tr></tbody></table></div><aside class="confirm"><span class="lbl">To confirm</span>If the Karta is abroad, the section lets another adult member verify. It does not say in so many words that the Karta may still do it from abroad. That looks like the natural reading, but ask your CA.</aside></div>
+  <div class="body"><div class="tw"><table><thead><tr><th scope="col">What has happened</th><th scope="col">Who verifies?</th><th scope="col">Why</th></tr></thead><tbody><tr><td>The Karta is at home and well</td><td>The Karta</td><td>This is the normal rule.</td></tr><tr><td>The Karta is busy, and the son usually does the online work</td><td>The Karta</td><td>The son may prepare and upload. The Karta must do the verifying step.</td></tr><tr><td>The Karta is in Mumbai for work</td><td>The Karta</td><td>Mumbai is in India, so the exception does not apply.</td></tr><tr><td>The Karta is visiting a daughter in Canada</td><td>Any other adult member may</td><td>The Karta is absent from India.</td></tr><tr><td>The Karta is in hospital with a fracture, but thinking clearly</td><td>The Karta</td><td>A physical illness is not an exception. Aadhaar <abbr class="ab" tabindex="0" title="One-Time Password">OTP</abbr> works from a hospital bed.</td></tr><tr><td>The Karta has advanced dementia</td><td>Any other adult member</td><td>The Karta is mentally unable to manage. Keep a medical certificate.</td></tr><tr><td>The Karta has died</td><td>The new Karta</td><td>Death is not “absence”. See <a href="/karta/succession/" rel="noopener" target="_blank">If the Karta dies</a>.</td></tr><tr><td>The <abbr class="ab" tabindex="0" title="Chartered Accountant">CA</abbr> has prepared the whole return</td><td>The Karta</td><td>A CA can prepare and upload it. The CA does not verify it in place of the Karta.</td></tr></tbody></table></div><aside class="confirm"><span class="lbl">To confirm</span>If the Karta is abroad, the section lets another adult member verify. It does not say in so many words that the Karta may still do it from abroad. That looks like the natural reading, but ask your CA.</aside></div>
 </details>
 <details class="panel top-level" id="adult">
   <summary><h2 class="st">Who counts as “any other adult member”?</h2></summary>
@@ -262,7 +285,7 @@ aside.pro .lbl{color:var(--muted)}
 </details>
 <details class="panel top-level" id="why">
   <summary><h2 class="st">Why it matters</h2></summary>
-  <div class="body"><p>The Karta answers for the <abbr class="ab" tabindex="0" title="Hindu Undivided Family">HUF</abbr>’s tax affairs. If the HUF commits a tax offence, the Karta is treated as guilty unless the Karta can show that it happened without his or her knowledge, or that proper care was taken to prevent it. Another member can also be held responsible if he or she agreed to it, or if it happened through that member’s neglect.</p><p>So whoever verifies should read the return first, and ask about anything that is unclear.</p><aside class="pro"><span class="lbl">For your <abbr class="ab" tabindex="0" title="Chartered Accountant">CA</abbr> or advocate</span>Section 488 of the Income-tax Act, 2025, sub-sections (1) to (3).</aside></div>
+  <div class="body"><p>The Karta answers for the <abbr class="ab" tabindex="0" title="Hindu Undivided Family">HUF</abbr>’s tax affairs. If the HUF commits a tax offence, the Karta is treated as guilty unless the Karta can show that it happened without his or her knowledge, or that proper care was taken to prevent it. Another member can also be held responsible if he or she agreed to it, or if it happened through that member’s neglect.</p><p>So whoever verifies should read the return first, and ask about anything that is unclear.</p><aside class="pro"><span class="lbl">For your <abbr class="ab" tabindex="0" title="Chartered Accountant">CA</abbr> or advocate</span>Section 488 of the Income-tax Act, 2025 (Section 278C of the 1961 Act).</aside></div>
 </details>
 <details class="panel top-level" id="drill">
   <summary><h2 class="st">Recall drill</h2></summary>
@@ -284,7 +307,11 @@ aside.pro .lbl{color:var(--muted)}
   <summary><h2 class="st">Note</h2></summary>
   <div class="body"><div class="disclaimer"><p style="margin:0">This is a general reference, not legal advice. It follows the Mitakshara school of Hindu law, as it applies in Haryana. Please confirm any decision with a Chartered Accountant or a lawyer.</p></div></div>
 </details>
-<nav class="next" aria-label="Related pages"><a href="/rights/" target="_blank" rel="noopener">Rights and powers</a><a href="/karta/" target="_blank" rel="noopener">Karta as manager</a><a href="/karta/duties/" target="_blank" rel="noopener">Duties</a><a href="/karta/delegation/" target="_blank" rel="noopener">Delegation</a><a href="/" target="_blank" rel="noopener">Deed tool</a></nav>
+<details class="panel top-level" id="history">
+  <summary><h2 class="st">Page history</h2></summary>
+  <div class="body"><ul><li><strong>17 December 2026:</strong> first published. Sources checked the same day.</li></ul></div>
+</details>
+<nav class="next" aria-label="Related pages"><a href="/rights/" target="_blank" rel="noopener">Rights and powers</a><a href="/karta/" target="_blank" rel="noopener">Karta as manager</a><a href="/karta/duties/" target="_blank" rel="noopener">Duties</a><a href="/karta/delegation/" target="_blank" rel="noopener">Delegation</a><a href="/karta/succession/" target="_blank" rel="noopener">If the Karta dies</a><a href="/karta/questions/" target="_blank" rel="noopener">Questions for your CA</a><a href="/" target="_blank" rel="noopener">Deed tool</a></nav>
 </main>
 <footer class="foot">
   <p>Prepared by Vipul of Anand Agro Farms, Pehowa</p>
