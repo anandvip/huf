@@ -82,6 +82,11 @@
                      coparceners now sign through a named natural guardian; amount in
                      words auto-derives on the Indian lakh/crore system.
 
+  v1.1  17-Dec-2026  Site navigation and site search added under the masthead. Links to rights/
+                     and the new karta/ section (hub, verifying-returns, duties, delegation). The
+                     "Read this first" footnote link moved up into that navigation. The deed
+                     workbench itself is unchanged.
+
   DEPENDENCIES    : None. Single file, offline-capable, no CDN, no build step,
                     no framework. Persistence via localStorage only.
 
@@ -139,6 +144,28 @@
     margin:4px 0 4px;color:#fff;
   }
   .masthead p{font-size:.8rem;color:var(--chalk-dim);max-width:62ch}
+
+  /* ---- site navigation and search ------------------------------------------ */
+  .sitenav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+  .sitenav .lead{font-size:.8rem;color:var(--chalk-dim);margin-right:2px}
+  .sitenav a{color:var(--chalk);text-decoration:none;font-size:.86rem;border:1px solid var(--rule);
+    background:var(--desk);border-radius:3px;padding:7px 11px}
+  .sitenav a:hover{border-color:var(--ochre);color:#fff}
+  .sitenav a:focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+  .sitesearch{position:relative;flex:1 1 260px;max-width:430px;margin-left:auto}
+  .sitesearch input{font-size:.9rem;padding:9px 11px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hits{position:absolute;right:0;left:0;top:calc(100% + 6px);z-index:60;background:var(--desk-2);
+    border:1px solid var(--ochre);border-radius:4px;max-height:min(62vh,460px);overflow-y:auto;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .hits[hidden]{display:none}
+  .hits .msg{padding:10px 12px;font-size:.82rem;color:var(--chalk-dim)}
+  .sitenav .hits a{display:block;border:0;border-top:1px solid var(--rule);border-radius:0;background:none;padding:10px 12px}
+  .sitenav .hits a:hover,.sitenav .hits a:focus-visible{background:var(--desk-3)}
+  .hits .w{display:block;font-size:.72rem;color:var(--ochre)}
+  .hits .t{display:block;font-size:.92rem;color:#fff;margin:1px 0 2px}
+  .hits .s{display:block;font-size:.8rem;color:var(--chalk-dim);line-height:1.45}
+  .hits mark{background:none;color:var(--ochre);font-weight:700}
+  @media (max-width:980px){.sitesearch{flex-basis:100%;max-width:none;margin-left:0}}
 
   /* ---- layout -------------------------------------------------------------- */
   .shell{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:0;align-items:start}
@@ -345,6 +372,19 @@
   <div class="eyebrow">Non-judicial instrument &nbsp;/&nbsp; drafting workbench</div>
   <h1>HUF Deed Suite</h1>
   <p>Declaration, corpus record, Karta's acceptance and a succession annexure — assembled from one set of facts, with the corpus source governed rather than typed.</p>
+  <nav class="sitenav" aria-label="Site">
+    <span class="lead">Read first:</span>
+    <a href="rights/" target="_blank" rel="noopener">Rights and powers</a>
+    <a href="karta/" target="_blank" rel="noopener">Karta as manager</a>
+    <a href="karta/verifying-returns/" target="_blank" rel="noopener">Verifying returns</a>
+    <a href="karta/duties/" target="_blank" rel="noopener">Duties</a>
+    <a href="karta/delegation/" target="_blank" rel="noopener">Delegation</a>
+    <div class="sitesearch" role="search">
+      <label class="sr-only" for="siteq">Search all pages</label>
+      <input type="search" id="siteq" placeholder="Search all pages, e.g. abroad, gift, daughter" autocomplete="off" aria-controls="hits">
+      <div class="hits" id="hits" role="region" aria-label="Search results" aria-live="polite" hidden></div>
+    </div>
+  </nav>
 </header>
 
 <div class="shell">
@@ -522,9 +562,6 @@
       This workbench assembles a draft from what you type. It is not legal advice and it has not seen your family's actual documents.
       Corpus sourcing, stamp duty, registrability and succession all turn on facts a form cannot capture.
       Have a chartered accountant review the corpus clause and an advocate review the whole instrument <em>before</em> anyone signs.
-    </p>
-    <p class="footnote noprint">
-      Read this first: <a href="rights/" target="_blank" rel="noopener" style="color:var(--ochre)">Know your rights and powers as Karta, before you apply</a> — an awareness note on the Karta's powers, duties and limits, and the rights of the members.
     </p>
   </main>
 </div>
@@ -1232,6 +1269,86 @@ function wipe(){
   });
 
   if (!load()) { renderPeople(); renderAssets(); render(); }
+})();
+</script>
+<script>
+"use strict";
+/* ================= site search =================
+   Reads the real pages the first time the box is used, so results never go stale.
+   To include a new page, add it to PAGES. Nothing typed here or in the deed form leaves the browser. */
+(function(){
+  const PAGES = [["rights/","Rights and powers"],["karta/","Karta as manager"],["karta/verifying-returns/","Verifying returns"],
+                 ["karta/duties/","Duties"],["karta/delegation/","Delegation"]];
+  const q = document.getElementById("siteq"), box = document.getElementById("hits");
+  let items = null, loading = null, failed = 0, timer = null;
+  const clean = s => s.replace(/\s+/g," ").trim();
+  function textOf(el){ /* own text only: nested panels are listed separately; spaces keep cells apart */
+    const c = el.cloneNode(true);
+    c.querySelectorAll("details.panel,script,style,summary h2,summary h3.st,input,textarea,select,button").forEach(n => n.remove());
+    c.querySelectorAll("p,li,td,th,h2,h3,div,summary,label,.lbl,.pill").forEach(n => n.append(" "));
+    return clean(c.textContent);
+  }
+  function homeItems(){
+    const out = [];
+    document.querySelectorAll(".rail details.sec, .drill details").forEach(d => {
+      const s = d.querySelector("summary").cloneNode(true); s.querySelectorAll(".idx").forEach(n => n.remove());
+      const c = d.cloneNode(true); c.querySelectorAll("summary,#people,#assets").forEach(n => n.remove());
+      out.push({ where:"Deed tool", title:clean(s.textContent), text:textOf(c), el:d });
+    });
+    return out;
+  }
+  function load(){
+    if (loading) return loading;
+    failed = 0;
+    loading = Promise.all(PAGES.map(([url,name]) => fetch(url).then(r => { if(!r.ok) throw 0; return r.text(); }).then(t => {
+      const doc = new DOMParser().parseFromString(t,"text/html"), out = [];
+      const lede = doc.querySelector(".answer,.lede");
+      out.push({ where:name, title:clean(doc.querySelector("h1").textContent), text:lede ? clean(lede.textContent) : "", href:url });
+      doc.querySelectorAll("details.panel[id]").forEach(d => {
+        if (/^(sources|note|glossary-abbr)/.test(d.id)) return;
+        out.push({ where:name, title:clean([...d.querySelector("summary").childNodes].map(n => n.querySelector && n.querySelector(".num") ? n.querySelector(".num").textContent + " " + n.textContent.replace(n.querySelector(".num").textContent,"") : n.textContent).join(" ")), text:textOf(d), href:url + "#" + d.id });
+      });
+      return out;
+    }).catch(() => { failed++; return []; }))).then(r => { items = homeItems().concat(...r); if (failed) loading = null; });
+    return loading;
+  }
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  function put(el, text, re){ let last = 0; text.replace(re, (m,...a) => { const i = a[a.length-2];
+      el.append(text.slice(last,i)); const k = document.createElement("mark"); k.textContent = m; el.append(k); last = i + m.length; return m; });
+    el.append(text.slice(last)); }
+  function msg(t){ const d = document.createElement("div"); d.className = "msg"; d.textContent = t; box.append(d); }
+  function run(){
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    box.textContent = "";
+    if (!words.length || q.value.trim().length < 2){ box.hidden = true; return; }
+    box.hidden = false;
+    if (!items){ msg("Searching…"); load().then(run); return; }
+    const re = new RegExp("(" + words.map(escRe).join("|") + ")","gi");
+    const found = items.map(it => {
+      const t = it.title.toLowerCase(), b = it.text.toLowerCase();
+      if (!words.every(w => t.includes(w) || b.includes(w))) return null;
+      let score = 0; words.forEach(w => { score += t.includes(w) ? 10 : 0; score += Math.min(b.split(w).length - 1, 5); });
+      return { it, score };
+    }).filter(Boolean).sort((a,b) => b.score - a.score);
+    msg(found.length ? found.length + (found.length === 1 ? " place" : " places") + " found" + (found.length > 12 ? ", best 12 shown" : "")
+                     : "Nothing found. Try one simpler word.");
+    if (failed) msg("Some pages could not be read. Check the connection, or open them from the links above.");
+    found.slice(0,12).forEach(({it}) => {
+      const a = document.createElement("a"), w = document.createElement("span"), t = document.createElement("span"), s = document.createElement("span");
+      w.className = "w"; t.className = "t"; s.className = "s"; w.textContent = it.where; put(t, it.title, re);
+      const at = Math.max(0, it.text.toLowerCase().search(new RegExp(words.map(escRe).join("|")))); let from = Math.max(0, at - 50);
+      if (from) from = it.text.indexOf(" ", from) + 1;
+      put(s, (from ? "… " : "") + it.text.slice(from, from + 150) + (it.text.length > from + 150 ? " …" : ""), re);
+      a.append(w,t,s);
+      if (it.href){ a.href = it.href; a.target = "_blank"; a.rel = "noopener"; }
+      else { a.href = "#"; a.addEventListener("click", e => { e.preventDefault(); it.el.open = true; box.hidden = true; it.el.scrollIntoView({block:"center"}); it.el.querySelector("summary").focus(); }); }
+      box.append(a);
+    });
+  }
+  q.addEventListener("focus", () => { load(); if (q.value.trim()) run(); });
+  q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run,120); });
+  q.addEventListener("keydown", e => { if (e.key === "Escape"){ q.value = ""; box.hidden = true; } });
+  document.addEventListener("click", e => { if (!e.target.closest(".sitesearch")) box.hidden = true; });
 })();
 </script>
 </body>
