@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CA table: questions and responses</title>
+<style>
+:root{
+  --bg:#faf7f2;
+  --card:#fff;
+  --ink:#2b2621;
+  --muted:#6b6259;
+  --accent:#7a5c3e;
+  --accent-soft:#f0e7db;
+  --line:#ded3c4;
+  --warn:#a1662f;
+  --ok:#4a6741;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5;
+  font-size:16px;
+}
+main{
+  max-width:720px;
+  margin:0 auto;
+  padding:1.25rem 1rem 3rem;
+}
+.breadcrumb{
+  font-size:0.85rem;
+  color:var(--muted);
+  margin-bottom:0.75rem;
+}
+.breadcrumb a{color:var(--accent);text-decoration:none}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style",serif;font-weight:normal;margin:0 0 0.75rem}
+h1{font-size:1.75rem;line-height:1.2}
+h2{font-size:1.35rem;margin-top:2rem;padding-bottom:0.4rem;border-bottom:1px solid var(--line)}
+.meta{color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:1rem 1.1rem;
+  margin:0.75rem 0 1.25rem;
+}
+.q-label{font-weight:600;color:var(--accent);margin-bottom:0.35rem}
+.context{font-size:0.92rem;color:var(--muted);margin:0.4rem 0 0.8rem}
+label{display:block;font-size:0.85rem;color:var(--muted);margin:0.6rem 0 0.25rem}
+select,textarea{
+  width:100%;
+  font:inherit;
+  padding:0.5rem 0.6rem;
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:#fff;
+  color:var(--ink);
+}
+textarea{min-height:4.5rem;resize:vertical}
+.row{display:flex;gap:0.75rem;flex-wrap:wrap}
+.row>div{flex:1;min-width:140px}
+.status-open{color:var(--warn)}
+.status-answered{color:var(--ok)}
+.status-followup{color:var(--accent)}
+.actions{
+  margin:2rem 0;
+  display:flex;
+  gap:0.75rem;
+  flex-wrap:wrap;
+}
+button{
+  font:inherit;
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  padding:0.6rem 1rem;
+  cursor:pointer;
+}
+button.secondary{
+  background:transparent;
+  color:var(--accent);
+  border:1px solid var(--accent);
+}
+.note{font-size:0.85rem;color:var(--muted);margin-top:0.5rem}
+footer{
+  margin-top:3rem;
+  padding-top:1.5rem;
+  border-top:1px solid var(--line);
+  font-size:0.85rem;
+  color:var(--muted);
+}
+footer ol{padding-left:1.2rem}
+footer a{color:var(--accent)}
+.ecosystem{margin-top:1rem;font-size:0.8rem}
+@media (max-width:480px){
+  main{padding:1rem 0.75rem 2.5rem}
+  h1{font-size:1.5rem}
+}
+</style>
+</head>
+<body>
+<main>
+<nav class="breadcrumb">vipulanand.in › huf › queries</nav>
+<h1>CA table: questions and responses</h1>
+<p class="meta">Dec 11, 2026 · Vipul · personal reference</p>
+<p>A running record of what to put on the CA’s table, and what he answers. Fill each response after the meeting. Responses stay in this browser (localStorage) and can be exported to bring back for assimilation into the next version of the page.</p>
+<p class="note">CAs: Jony Arora · Sumit Gera</p>
+
+<h2>1. Cumulative NCD tax — EFSL Series III (₹50 lakh under consideration)</h2>
+<p class="context">Context: Series III, 5 years, ₹1,000 → ₹1,600 (9.85% effective). ₹50 lakh would mature at about ₹80 lakh around Dec 2031, a gain of about ₹30 lakh taxed as interest at slab rate. TDS at 10% (Section 393, Income-tax Act 2025) may be deducted in one go at maturity.</p>
+
+<div class="card" data-q="Q1">
+  <div class="q-label">Q1. Accrual vs receipt basis.</div>
+  <p>Should the interest be reported every year as it accrues, or all in the year of maturity? If yearly, how do I avoid paying tax twice when TDS is deducted on the full amount at maturity?</p>
+  <div class="row">
+    <div>
+      <label>CA</label>
+      <select class="ca"></select>
+    </div>
+    <div>
+      <label>Status</label>
+      <select class="status">
+        <option>Open</option>
+        <option>Answered</option>
+        <option>Follow-up</option>
+      </select>
+    </div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<div class="card" data-q="Q2">
+  <div class="q-label">Q2. Agricultural income and my rate.</div>
+  <p>My farm income is exempt, but does it get counted when working out the rate on my other income (partial integration)? By how much does it raise my effective rate?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<div class="card" data-q="Q3">
+  <div class="q-label">Q3. Surcharge in the maturity year.</div>
+  <p>Would ₹30 lakh landing in one year push my total income over ₹50 lakh and trigger the surcharge? How do I avoid that?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<div class="card" data-q="Q4">
+  <div class="q-label">Q4. Selling on BSE before maturity.</div>
+  <p>If I sell the listed NCD after 12 months, close to maturity, is the gain taxed as long-term capital gain at 12.5% instead of interest at slab? Is there a risk the tax department treats it as interest anyway?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<div class="card" data-q="Q5">
+  <div class="q-label">Q5. Old vs new regime.</div>
+  <p>Which regime am I on, and which gives the lower total tax over the five years with this investment?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<h2>2. HUF — PAN now issued</h2>
+
+<div class="card" data-q="Q6">
+  <div class="q-label">Q6. Which money can the HUF invest without clubbing?</div>
+  <p>If I gift my own money to the HUF, is the income clubbed back to me? What are the clean sources of HUF funds (inheritance, ancestral property, gifts from relatives)?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<div class="card" data-q="Q7">
+  <div class="q-label">Q7. Pehowa ancestral land.</div>
+  <p>The HUF’s capital will come from my land sale proceeds. Was the land HUF (coparcenary) property or my individual property in the records? If individual, would moving the proceeds into the HUF be clubbed back to me? If HUF, what documentation proves the proceeds belong to the HUF? Is the sale itself taxable (rural agricultural land vs capital asset)?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<div class="card" data-q="Q8">
+  <div class="q-label">Q8. Applying in NCD issues through the HUF.</div>
+  <p>What does the HUF need first — bank account, demat account, KYC through the Karta?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<div class="card" data-q="Q9">
+  <div class="q-label">Q9. Splitting investments between me and the HUF.</div>
+  <p>What is the most tax-efficient split of NCDs and the FD ladder between my name and the HUF? Which exemptions and rebates are available to the HUF and which are not?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<h2>3. Carried over from earlier</h2>
+
+<div class="card" data-q="Q10">
+  <div class="q-label">Q10. Farm contract income.</div>
+  <p>Is it agricultural income (exempt) or lease income (taxable)?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<div class="card" data-q="Q11">
+  <div class="q-label">Q11. TDS on my existing ₹45 lakh monthly-payout NCD (matures 2031).</div>
+  <p>Is TDS being deducted and showing correctly in AIS/26AS? How do I claim credit?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<h2>4. Growing the ventures in MSME format</h2>
+
+<div class="card" data-q="Q12">
+  <div class="q-label">Q12. Is my mushroom income really agricultural (tax-free)?</div>
+  <p>The Madras High Court (2025) held that white button mushrooms grown under controlled conditions are business income, not agricultural income, and the question is now before the Supreme Court. Several tribunals have held the opposite. Where does my wheat-straw shed setup stand, and the same question for KhetSe microgreens and sprouts?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<div class="card" data-q="Q13">
+  <div class="q-label">Q13. Udyam registration.</div>
+  <p>One registration covering all activities (farm produce, microgreens, graphic design), or separate ones? In my name or the HUF’s?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<div class="card" data-q="Q14">
+  <div class="q-label">Q14. Presumptive taxation (Section 58, Income-tax Act 2025).</div>
+  <p>Can the ventures use it to avoid full books of accounts (6%/8% of turnover for business, 50% of receipts for design work)? What are the turnover limits and the lock-in?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<div class="card" data-q="Q15">
+  <div class="q-label">Q15. GST.</div>
+  <p>Do I need GST registration for any venture now (graphic design services, processed produce)? At what turnover?</p>
+  <div class="row">
+    <div><label>CA</label><select class="ca"></select></div>
+    <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
+  </div>
+  <label>CA response</label>
+  <textarea class="response" placeholder="Enter the CA’s answer here"></textarea>
+</div>
+
+<h2>Decision log</h2>
+<div class="card">
+  <p>Record decisions here once the CA has answered.</p>
+  <label>Decisions</label>
+  <textarea id="decision-log" placeholder="Decisions and notes"></textarea>
+</div>
+
+<div class="actions">
+  <button id="export-btn">Export responses</button>
+  <button id="clear-btn" class="secondary">Clear all</button>
+</div>
+<p class="note">Export produces a JSON file of all answers, CA names, and statuses. Send that file back here to update the page. Share the live page URL on WhatsApp (9896918475) or email (va@vipulanand.in).</p>
+
+<footer>
+  <ol>
+    <li>Vipul Anand, “CA table: questions and responses”, 11 December 2026. Primary source (T1). PDF attachment supplied by the author.</li>
+  </ol>
+  <p>Nothing further could be found outside the supplied table. No external secondary sources were required for this personal working record.</p>
+  <div class="ecosystem">vipulanand.in · benf.in · ride.vipulanand.in</div>
+</footer>
+</main>
+<script>
+const CAS = ["", "Jony Arora", "Sumit Gera"];
+const KEY = "ca-queries-v1";
+
+function fillCaSelects() {
+  document.querySelectorAll("select.ca").forEach(sel => {
+    sel.innerHTML = CAS.map(c => `<option value="${c}">${c || "Select CA"}</option>`).join("");
+  });
+}
+
+function collect() {
+  const data = { questions: {}, decision: document.getElementById("decision-log").value, saved: new Date().toISOString() };
+  document.querySelectorAll(".card[data-q]").forEach(card => {
+    const q = card.dataset.q;
+    data.questions[q] = {
+      ca: card.querySelector(".ca").value,
+      status: card.querySelector(".status").value,
+      response: card.querySelector(".response").value
+    };
+  });
+  return data;
+}
+
+function apply(data) {
+  if (!data || !data.questions) return;
+  Object.keys(data.questions).forEach(q => {
+    const card = document.querySelector(`.card[data-q="${q}"]`);
+    if (!card) return;
+    const d = data.questions[q];
+    card.querySelector(".ca").value = d.ca || "";
+    card.querySelector(".status").value = d.status || "Open";
+    card.querySelector(".response").value = d.response || "";
+    updateStatusClass(card);
+  });
+  if (data.decision) document.getElementById("decision-log").value = data.decision;
+}
+
+function updateStatusClass(card) {
+  const sel = card.querySelector(".status");
+  sel.className = "status " + (sel.value === "Answered" ? "status-answered" : sel.value === "Follow-up" ? "status-followup" : "status-open");
+}
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(collect()));
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) apply(JSON.parse(raw));
+  } catch (e) {}
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  fillCaSelects();
+  load();
+  document.querySelectorAll(".card[data-q]").forEach(card => {
+    card.querySelectorAll("select, textarea").forEach(el => {
+      el.addEventListener("change", () => { updateStatusClass(card); save(); });
+      el.addEventListener("input", save);
+    });
+    updateStatusClass(card);
+  });
+  document.getElementById("decision-log").addEventListener("input", save);
+
+  document.getElementById("export-btn").addEventListener("click", () => {
+    const data = collect();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ca-responses-" + new Date().toISOString().slice(0,10) + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("clear-btn").addEventListener("click", () => {
+    if (confirm("Clear all responses and statuses?")) {
+      localStorage.removeItem(KEY);
+      location.reload();
+    }
+  });
+});
+</script>
+</body>
+</html>
