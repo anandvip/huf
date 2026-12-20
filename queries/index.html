@@ -86,6 +86,7 @@ button.secondary{
   border:1px solid var(--accent);
 }
 .note{font-size:0.85rem;color:var(--muted);margin-top:0.5rem}
+.clarification{font-size:0.9rem;background:var(--accent-soft);padding:0.75rem;border-radius:6px;margin-top:0.75rem;border-left:3px solid var(--accent)}
 footer{
   margin-top:3rem;
   padding-top:1.5rem;
@@ -183,6 +184,9 @@ footer a{color:var(--accent)}
 <div class="card" data-q="Q6">
   <div class="q-label">Q6. Which money can the HUF invest without clubbing?</div>
   <p>If I gift my own money to the HUF, is the income clubbed back to me? What are the clean sources of HUF funds (inheritance, ancestral property, gifts from relatives)?</p>
+  <div class="clarification">
+    <strong>Standing note (Section 99 & Form 121):</strong> Under Section 99(3) of the Income-tax Act, 2025, income from property a member converts into HUF property without adequate consideration (including money later placed in an FD) is deemed the individual’s income. Only first-level income is clubbed; second-generation income and income from an independent HUF corpus (ancestral, inheritance/Will, non-member gifts) belong to the HUF. Form 121 under Section 393(6) (Tax Year 2026–27 onwards) cannot be used to shield clubbed income. HUFs do not receive the individual ₹12 lakh new-regime rebate.
+  </div>
   <div class="row">
     <div><label>CA</label><select class="ca"></select></div>
     <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
@@ -239,7 +243,10 @@ footer a{color:var(--accent)}
 
 <div class="card" data-q="Q11">
   <div class="q-label">Q11. TDS on my existing ₹45 lakh monthly-payout NCD (matures 2031).</div>
-  <p>Is TDS being deducted and showing correctly in AIS/26AS? How do I claim credit?</p>
+  <p>Is TDS being deducted and showing correctly in AIS / Form 26AS / Form 168? How do I claim credit?</p>
+  <div class="clarification">
+    Form 26AS applies up to Assessment Year 2026–27 under the Income-tax Act, 1961. Form 168 is the Annual Tax Statement from Tax Year 2026–27 onwards under the Income-tax Act, 2025. <a href="https://www.incometaxindia.gov.in/tax-services/process-annual-tax-statement-e-filing-form-26as-form-168" target="_blank" rel="noopener">Official portal guidance</a>.
+  </div>
   <div class="row">
     <div><label>CA</label><select class="ca"></select></div>
     <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
@@ -252,7 +259,7 @@ footer a{color:var(--accent)}
 
 <div class="card" data-q="Q12">
   <div class="q-label">Q12. Is my mushroom income really agricultural (tax-free)?</div>
-  <p>The Madras High Court (2025) held that white button mushrooms grown under controlled conditions are business income, not agricultural income, and the question is now before the Supreme Court. Several tribunals have held the opposite. Where does my wheat-straw shed setup stand, and the same question for KhetSe microgreens and sprouts?</p>
+  <p>In <em>PCIT v. British Agro Products (India) Pvt. Ltd.</em> (Madras High Court, 9 May 2025, TCA Nos. 499 & 500 of 2023), the Court held that income from white button mushrooms grown in a factory under controlled conditions is not agricultural income under section 2(1A) read with section 10(1) and is taxable as business income. The Supreme Court has issued notice on the assessee’s SLP; the matter is pending. Several tribunals have reached the opposite conclusion on different facts. Where does my wheat-straw shed setup stand, and the same question for KhetSe microgreens and sprouts?</p>
   <div class="row">
     <div><label>CA</label><select class="ca"></select></div>
     <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
@@ -275,6 +282,9 @@ footer a{color:var(--accent)}
 <div class="card" data-q="Q14">
   <div class="q-label">Q14. Presumptive taxation (Section 58, Income-tax Act 2025).</div>
   <p>Can the ventures use it to avoid full books of accounts (6%/8% of turnover for business, 50% of receipts for design work)? What are the turnover limits and the lock-in?</p>
+  <div class="clarification">
+    Table Sl. No. 3 (50% specified profession, ₹50 lakh / ₹75 lakh) is available only to a resident Individual or Partnership Firm (other than LLP). HUFs are not eligible for the profession row. HUFs qualify only under Table Sl. No. 1 (business, 6%/8%, ₹2 crore / ₹3 crore), which carries the five-year lock-in. <a href="https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-tax-on-presumptive-taxation-scheme" target="_blank" rel="noopener">Official FAQ</a>.
+  </div>
   <div class="row">
     <div><label>CA</label><select class="ca"></select></div>
     <div><label>Status</label><select class="status"><option>Open</option><option>Answered</option><option>Follow-up</option></select></div>
@@ -310,8 +320,11 @@ footer a{color:var(--accent)}
 <footer>
   <ol>
     <li>Vipul Anand, “CA table: questions and responses”, 11 December 2026. Primary source (T1). PDF attachment supplied by the author.</li>
+    <li>Income Tax Department, “View Annual Tax Statement [Form 26AS / Form 168]”, incometaxindia.gov.in. Primary (T1).</li>
+    <li>Income Tax Department, “FAQs on Tax on Presumptive Taxation Scheme”, incometaxindia.gov.in. Primary (T1).</li>
+    <li><em>PCIT v. British Agro Products (India) Pvt. Ltd.</em>, Madras High Court, 9 May 2025 (TCA Nos. 499 & 500 of 2023). Primary (T1).</li>
   </ol>
-  <p>Nothing further could be found outside the supplied table. No external secondary sources were required for this personal working record.</p>
+  <p>Nothing further could be found outside the supplied table and the primary sources cited above. No external secondary sources were required for this personal working record.</p>
   <div class="ecosystem">vipulanand.in · benf.in · ride.vipulanand.in</div>
 </footer>
 </main>
