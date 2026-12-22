@@ -1,1 +1,1302 @@
-PLACEHOLDER_WILL_BE_REPLACED
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CA Pre-Meeting Working Notes — Vipul Anand</title>
+  <style>
+    /* =========================================================
+       SWISS LEDGER DESIGN TOKENS
+       Neutral off-white paper, slate/charcoal ink, crisp rules
+       ========================================================= */
+    :root {
+      --bg-paper: #f6f5f1;
+      --bg-surface: #ffffff;
+      --bg-subtle: #efede7;
+      --bg-tint: #f8f7f3;
+      --ink-primary: #1a202c;
+      --ink-secondary: #4a5568;
+      --ink-muted: #718096;
+      --border-hairline: #d6d3cb;
+      --border-strong: #1a202c;
+      --accent-slate: #2b4c65;
+      --accent-slate-soft: #e9eff4;
+      --accent-amber: #8c5a18;
+      --accent-amber-soft: #faf3e6;
+      --accent-green: #1f5c3a;
+      --accent-green-soft: #e9f4ee;
+      --accent-red: #8b2635;
+      --accent-red-soft: #faecef;
+      --radius: 4px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* =========================================================
+       HEADER / MASTHEAD
+       ========================================================= */
+    .masthead {
+      border-top: 3px solid var(--border-strong);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 20px 0 18px;
+      margin-bottom: 20px;
+    }
+
+    .masthead-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-slate);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .masthead h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--ink-primary);
+    }
+
+    .masthead-subtitle {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    /* =========================================================
+       SUMMARY STRIP
+       ========================================================= */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .summary-cell {
+      padding: 12px 16px;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .summary-cell:last-child {
+      border-right: none;
+    }
+
+    .summary-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .summary-value {
+      font-size: 0.98rem;
+      font-weight: 650;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    .summary-sub {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    /* =========================================================
+       TOP ACTION BAR
+       ========================================================= */
+    .action-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 245, 241, 0.96);
+      backdrop-filter: blur(4px);
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 10px 0;
+      margin-bottom: 24px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .search-wrap {
+      flex: 1 1 240px;
+      min-width: 200px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 11px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-slate);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: #b5b0a5;
+    }
+
+    .btn-primary {
+      background: var(--ink-primary);
+      color: #ffffff;
+      border-color: var(--ink-primary);
+    }
+
+    .btn-primary:hover {
+      background: #2d3748;
+      border-color: #2d3748;
+    }
+
+    .btn-danger {
+      color: var(--accent-red);
+      border-color: #dfbcc2;
+    }
+
+    .btn-danger:hover {
+      background: var(--accent-red-soft);
+      border-color: var(--accent-red);
+    }
+
+    .btn-danger.confirming {
+      background: var(--accent-red);
+      color: #ffffff;
+      border-color: var(--accent-red);
+    }
+
+    .tabs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink-primary);
+      background: var(--bg-subtle);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-slate);
+      color: #ffffff;
+      border-color: var(--accent-slate);
+    }
+
+    /* =========================================================
+       TOAST NOTIFICATION
+       ========================================================= */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink-primary);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================
+       SECTIONS & CONTEXT BANNER
+       ========================================================= */
+    .section-block {
+      margin-bottom: 32px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid var(--border-strong);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-count {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .context-banner {
+      background: var(--accent-slate-soft);
+      border-left: 3px solid var(--accent-slate);
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      color: var(--ink-primary);
+      margin-bottom: 14px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    .context-banner strong {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-slate);
+      margin-right: 6px;
+    }
+
+    /* =========================================================
+       QUESTION CARDS
+       ========================================================= */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .q-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .q-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-tint);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .q-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex: 1 1 320px;
+    }
+
+    .q-id {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--ink-primary);
+      padding: 2px 7px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .q-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .q-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+    }
+
+    .status-Open {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border-color: var(--border-hairline);
+    }
+
+    .status-Pre-briefed {
+      background: var(--accent-slate-soft);
+      color: var(--accent-slate);
+      border-color: #c2d4e2;
+    }
+
+    .status-Answered {
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      border-color: #b7dec7;
+    }
+
+    .status-Follow-up {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      border-color: #e4cfa3;
+    }
+
+    .q-card-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .q-block-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .q-context {
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .q-note {
+      font-size: 0.92rem;
+      color: var(--ink-primary);
+      margin: 0;
+      line-height: 1.58;
+    }
+
+    .q-check {
+      background: var(--accent-amber-soft);
+      border: 1px solid #ead7b0;
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      color: var(--ink-primary);
+    }
+
+    .q-check strong {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-amber);
+      margin-right: 6px;
+    }
+
+    .q-controls {
+      border-top: 1px dashed var(--border-hairline);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .q-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .control-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .control-field label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .control-select {
+      padding: 5px 8px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .ca-response-area {
+      width: 100%;
+      min-height: 68px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      background: var(--bg-tint);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+
+    .ca-response-area:focus {
+      border-color: var(--accent-slate);
+      background: var(--bg-surface);
+    }
+
+    /* =========================================================
+       DECISION LOG
+       ========================================================= */
+    .decision-log {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-top: 3px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 28px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .decision-log h2 {
+      margin: 0 0 4px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .decision-log p {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+    }
+
+    .decision-textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      background: var(--bg-tint);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    .decision-textarea:focus {
+      border-color: var(--accent-slate);
+      background: var(--bg-surface);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-hairline);
+      border-radius: var(--radius);
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+    }
+
+    /* =========================================================
+       FOOTER
+       ========================================================= */
+    .footer {
+      margin-top: 36px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+    @media (max-width: 760px) {
+      .summary-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .summary-cell:nth-child(2) {
+        border-right: none;
+      }
+      .summary-cell:nth-child(1),
+      .summary-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border-hairline);
+      }
+      .masthead h1 {
+        font-size: 1.4rem;
+      }
+    }
+
+    /* =========================================================
+       PRINT / PDF OPTIMIZATION
+       ========================================================= */
+    @media print {
+      @page {
+        margin: 12mm 12mm 14mm;
+        size: A4 portrait;
+      }
+      body {
+        background: #ffffff;
+        color: #000000;
+        font-size: 10pt;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .action-bar,
+      .toast,
+      .btn,
+      .tabs-row {
+        display: none !important;
+      }
+      .summary-strip,
+      .q-card,
+      .decision-log {
+        border-color: #999999;
+        box-shadow: none;
+      }
+      .q-card {
+        margin-bottom: 10px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .q-card-head {
+        background: #f2f2f2 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .context-banner,
+      .q-check {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .ca-response-area,
+      .decision-textarea {
+        background: #ffffff;
+        border: 1px solid #bbbbbb;
+        min-height: 52px;
+        resize: none;
+      }
+      .control-select {
+        border: none;
+        padding: 0;
+        font-weight: 600;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-kicker">Swiss Ledger · Pre-Meeting Tax Working Paper</div>
+      <h1>CA Pre-Meeting Working Notes — Vipul Anand</h1>
+      <p class="masthead-subtitle">
+        Prepared for meeting with CAs Jony Arora & Sumit Gera · Dec 22, 2026 · Based on huf.vipulanand.in/queries/ · Personal working reference (verify against exact filings with CAs).
+      </p>
+    </header>
+
+    <!-- SUMMARY STRIP -->
+    <section class="summary-strip" aria-label="Summary metrics">
+      <div class="summary-cell">
+        <div class="summary-label">Total Queries</div>
+        <div class="summary-value">15 Questions</div>
+        <div class="summary-sub">Q1–Q15 itemized</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Agenda Scope</div>
+        <div class="summary-value">4 Sections</div>
+        <div class="summary-sub">NCD · HUF · Carried Over · MSME</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Tax Regime Context</div>
+        <div class="summary-value">Income-tax Act, 2025</div>
+        <div class="summary-sub">Tax Year 2026–27</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Meeting Progress</div>
+        <div class="summary-value" id="progress-counter">0 Answered · 0 Follow-up</div>
+        <div class="summary-sub" id="open-counter">15 Open / Pre-briefed</div>
+      </div>
+    </section>
+
+    <!-- TOP ACTION BAR -->
+    <nav class="action-bar" aria-label="Filters and actions">
+      <div class="action-row">
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="Filter by keyword, Q#, section, or note (e.g. surcharge, HUF, Form 168)..."
+            aria-label="Search questions"
+          />
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn" id="btn-export">Export JSON</button>
+          <button type="button" class="btn btn-danger" id="btn-reset">Reset Saved</button>
+          <button type="button" class="btn btn-primary" id="btn-print">Print / PDF</button>
+        </div>
+      </div>
+      <div class="tabs-row" id="section-tabs" role="tablist" aria-label="Section filters">
+        <button type="button" class="tab-btn active" data-section="all" role="tab" aria-selected="true">All (15)</button>
+        <button type="button" class="tab-btn" data-section="sec1" role="tab" aria-selected="false">1. NCD Tax (5)</button>
+        <button type="button" class="tab-btn" data-section="sec2" role="tab" aria-selected="false">2. HUF (4)</button>
+        <button type="button" class="tab-btn" data-section="sec3" role="tab" aria-selected="false">3. Carried Over (2)</button>
+        <button type="button" class="tab-btn" data-section="sec4" role="tab" aria-selected="false">4. MSME & GST (4)</button>
+      </div>
+    </nav>
+
+    <!-- QUESTIONS CONTAINER -->
+    <main id="questions-root"></main>
+
+    <!-- DECISION LOG -->
+    <section class="decision-log" aria-label="Meeting Decision Log">
+      <h2>Decision Log</h2>
+      <p>Capture agreed action items, filing postures, deadlines, and owners during the meeting. Saved automatically to this browser.</p>
+      <textarea
+        id="decision-log-input"
+        class="decision-textarea"
+        placeholder="e.g., 1. Confirm accrual basis working sheet for EFSL Series III&#10;2. Verify Pehowa Jamabandi title wording before HUF deposit&#10;3. Finalize graphic design entity (Individual vs HUF) & Udyam NIC codes..."
+      ></textarea>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      Personal working notes · vipulanand.in · huf.vipulanand.in/queries/ · Always confirm statutory positions with CAs Jony Arora & Sumit Gera before filing.
+    </footer>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "vipul_ca_pre_meeting_notes_v1";
+
+      var SECTIONS = [
+        {
+          id: "sec1",
+          title: "SECTION 1: Cumulative NCD tax — EFSL Series III (₹50 lakh under consideration)",
+          context: "Series III, 5 years, ₹1,000 → ₹1,600 (9.85% effective). ₹50 lakh matures at ~₹80 lakh around Dec 2031 (~₹30 lakh gain)."
+        },
+        {
+          id: "sec2",
+          title: "SECTION 2: HUF — PAN now issued",
+          context: null
+        },
+        {
+          id: "sec3",
+          title: "SECTION 3: Carried over from earlier",
+          context: null
+        },
+        {
+          id: "sec4",
+          title: "SECTION 4: Growing the ventures in MSME format",
+          context: null
+        }
+      ];
+
+      var QUESTIONS = [
+        {
+          id: "Q1",
+          section: "sec1",
+          title: "Accrual vs receipt basis.",
+          context: "Report interest on cumulative NCD yearly as it accrues or all at maturity, and avoid double taxation when TDS is deducted in one go at maturity.",
+          note: "Under mercantile/accrual accounting, interest on cumulative NCDs is typically offered annually as it accrues (~₹4.9L in Year 1 rising with compounding to ~₹7.2L in Year 5), avoiding a single ₹30L spike in Year 5. Under cash/receipt basis, it's taxed in the maturity year. Problem if TDS at 10% (Section 393, Income-tax Act 2025) is deducted in one go at maturity: you get a TDS mismatch in AIS/Form 168. Solution: declare consistently on accrual basis, keep annual working papers, and carry forward TDS credit mismatch claims carefully (or reconcile under the credit-mismatch utility / carry-forward rules in the ITR when TDS hits in Year 5).",
+          caCheck: "Confirm your historical method of accounting (cash vs mercantile) for Interest on Securities and how smoothly Form 168 TDS credit deferral works in practice."
+        },
+        {
+          id: "Q2",
+          section: "sec1",
+          title: "Agricultural income and my rate.",
+          context: "Partial integration effect of exempt agricultural income on the effective slab rate for NCD interest.",
+          note: "Agricultural income is exempt from direct tax, but partial integration generally applies if (a) net agricultural income exceeds ₹5,000 AND (b) non-agricultural income exceeds the basic exemption limit. It is computed by adding exempt farm income to non-ag income to determine the slab rate on the top slice, then subtracting tax on (basic exemption + farm income). Because your farm income pushes non-ag income into higher slabs, each rupee of NCD interest can face your marginal slab rate (typically 20%–30% + cess) sooner.",
+          caCheck: "Run the exact partial-integration calculation using your estimated net farm income for FY 2026–27 to FY 2030–31."
+        },
+        {
+          id: "Q3",
+          section: "sec1",
+          title: "Surcharge in the maturity year.",
+          context: "Whether ~₹30 lakh landing in one year pushes total income over ₹50 lakh and triggers surcharge, and how to avoid it.",
+          note: "If ~₹30 lakh lands in one year (cash basis) and pushes total non-agricultural income above ₹50 lakh, a 10% surcharge applies on income tax (with marginal relief just above ₹50 lakh). Note: agricultural income is used for rate-purposes partial integration, check with CA whether marginal relief interacts cleanly. Best ways to avoid the ₹50L surcharge cliff: (1) offer interest on accrual basis annually, (2) stagger maturities across years or entities (individual + HUF), or (3) hold/sell a tranche earlier on BSE.",
+          caCheck: "Model total income in Dec 2031 under both cash and accrual bases."
+        },
+        {
+          id: "Q4",
+          section: "sec1",
+          title: "Selling on BSE before maturity.",
+          context: "Whether selling listed cumulative NCDs on exchange after 12 months qualifies as LTCG rather than slab-rate interest, and recharacterization risk.",
+          note: "For listed debentures/NCDs held over 12 months, gains from selling on a recognised stock exchange (BSE) generally qualify as Long-Term Capital Gain (LTCG) taxed at 12.5% without indexation (note: Finance Act rules on market-linked debentures / unlisted debt differ—regular listed fixed-coupon/cumulative NCDs sold on exchange before maturity remain a capital asset transfer). Risk: The Assessing Officer can scrutinize transactions sold just days before maturity as a colourable device to convert slab-rate interest into 12.5% LTCG. Keeping clean holding-period records and executing genuine open-market sales (not right on record date) reduces risk.",
+          caCheck: "Verify current Income-tax Act, 2025 capital gains provisions for listed non-MLD cumulative NCDs and recommended exit buffer before record date."
+        },
+        {
+          id: "Q5",
+          section: "sec1",
+          title: "Old vs new regime.",
+          context: "Current filing regime and which regime minimizes total tax outflow over the 5-year NCD horizon.",
+          note: "The New Tax Regime is the default regime under the Income-tax Act, 2025. Without substantial Chapter VI-A deductions (80C/80D/home loan interest, etc.), the New Regime usually gives lower tax due to wider slabs and lower marginal rates. For the cumulative NCD, compare 5-year total outflow including surcharge/cess under both regimes with your exact deduction profile.",
+          caCheck: "Confirm which regime you are filing on for AY 2026–27 / TY 2026–27 and run a 5-year total tax comparison."
+        },
+        {
+          id: "Q6",
+          section: "sec2",
+          title: "Which money can the HUF invest without clubbing?",
+          context: "Clean HUF corpus sources vs member gifts and clubbing under Section 99(3) & Form 121 (Section 393(6)).",
+          note: "Under Section 99(3) of the Income-tax Act, 2025, if a member transfers/gifts self-earned money into the HUF without adequate consideration, first-generation income earned on it is clubbed back to the member. However, second-generation income (income earned by reinvesting that first-generation income) belongs to the HUF. Clean, non-clubbed sources of HUF corpus are: (a) ancestral/coparcenary property, (b) inheritance via Will specifically bequeathing to the HUF, and (c) gifts from non-members/relatives (note: gifts exceeding ₹50,000 from non-relatives may be taxable in HUF's hands). Also note: Form 121 (replacing Forms 15G/15H under Section 393(6) & Rule 211 from TY 2026–27) cannot be used to shield clubbed income, and HUFs do not get the individual ₹12 lakh new-regime rebate.",
+          caCheck: "Confirm the exact opening capital entry on the HUF balance sheet so it is documented as clean corpus."
+        },
+        {
+          id: "Q7",
+          section: "sec2",
+          title: "Pehowa ancestral land.",
+          context: "Whether Pehowa land sale proceeds are HUF/coparcenary or individual property, required proof, and capital gains taxability.",
+          note: "If the Pehowa land is inherited ancestral/coparcenary property held in the family line, sale proceeds belong to the HUF—not your individual capital—and avoid Section 99(3) clubbing. Documentation needed: Jamabandi / mutation records (Inteqal), family pedigree / partition deed or Will, and sale deed clearly recording capacity. Taxability of the sale itself: if the land qualifies as rural agricultural land (outside specified municipal limits/distance thresholds), it is not a capital asset and capital gains tax is exempt.",
+          caCheck: "Verify municipal-limit distance criteria for Pehowa and inspect the exact Jamabandi title wording before depositing sale proceeds into the HUF bank account."
+        },
+        {
+          id: "Q8",
+          section: "sec2",
+          title: "Applying in NCD issues through the HUF.",
+          context: "Operational prerequisites and account setup sequence for investing in NCD issues in the HUF's name.",
+          note: "Sequence to execute before applying: (1) Open an HUF current/savings bank account in the HUF's name using HUF PAN, Karta KYC (PAN/Aadhaar), HUF rubber stamp, and coparcener declaration letter; (2) Open an HUF Demat & trading account linked to the HUF bank account (ASBA/UPI enabled where supported); (3) Apply in the HUF's name strictly through the HUF bank account to maintain a clean audit trail.",
+          caCheck: "Confirm any bank-specific HUF declaration format they recommend using."
+        },
+        {
+          id: "Q9",
+          section: "sec2",
+          title: "Splitting investments between me and the HUF.",
+          context: "Optimal NCD and FD-ladder split between Individual and HUF, plus applicable exemptions/rebates.",
+          note: "Goal is to keep both entities in lower slabs and below the ₹50L surcharge threshold. Use your clean HUF corpus (if Pehowa proceeds qualify) to build a separate NCD/FD ladder in the HUF's name. Keep in mind: HUFs get their own basic exemption limit and lower slabs, but do NOT get the individual ₹12 lakh new-regime rebate or senior citizen exemptions.",
+          caCheck: "Determine exact ₹ split between Vipul (Individual) and HUF based on current taxable income projections."
+        },
+        {
+          id: "Q10",
+          section: "sec3",
+          title: "Farm contract income.",
+          context: "Classification as exempt agricultural income vs taxable lease/rental income.",
+          note: "Lease/fixed-rent income where you do not bear agricultural risk or perform basic agricultural operations is generally classified as taxable non-agricultural income (Income from Other Sources). Genuine crop-sharing or contract farming where you retain operational participation and cultivation risk is generally agricultural income (exempt under Section 10(1) / equivalent 2025 provision). Ensure written agreements reflect actual operations and risk.",
+          caCheck: "Review your contract farming agreement wording and payment structure to ensure defensible classification."
+        },
+        {
+          id: "Q11",
+          section: "sec3",
+          title: "TDS on existing ₹45 lakh monthly-payout NCD (matures 2031).",
+          context: "Verification and credit claim across AIS, Form 26AS, and Form 168.",
+          note: "Listed NCD issuers generally deduct 10% TDS on interest above the statutory threshold (verify whether monthly payouts are coded under Section 393). Check AIS and Form 26AS (up to AY 2026–27) / Form 168 (Annual Tax Statement from TY 2026–27 onwards under Income-tax Act, 2025). Reconcile gross monthly interest credited vs net received and claim full TDS credit in the ITR.",
+          caCheck: "Reconcile the issuer's TDS certificate (Form 16A equivalent) against AIS / Form 168 for the current year."
+        },
+        {
+          id: "Q12",
+          section: "sec4",
+          title: "Is my mushroom income really agricultural (tax-free)?",
+          context: "Status after Madras HC ruling in British Agro Products, plus implications for wheat-straw shed and KhetSe microgreens/sprouts.",
+          note: "In PCIT v. British Agro Products (India) Pvt. Ltd. (Madras HC, 9 May 2025, TCA Nos. 499 & 500 of 2023), the High Court held that white button mushrooms grown in a factory under controlled conditions are NOT agricultural income and are taxable as business income. The Supreme Court has issued notice on the assessee's SLP ((2025) 307 Taxman 1 (SC)), so the matter remains pending. Contrast your low-tech wheat-straw shed setup with an automated industrial climate-controlled factory—tribunals have ruled both ways depending on facts. For KhetSe microgreens and sprouts, growing on soil/medium with agricultural operations is stronger than pure hydroponic/factory sprouting, though scrutiny risk exists. Maintain clear cost/process documentation.",
+          caCheck: "Assess defensive tax-return posture (exempt vs business income) for your wheat-straw shed and KhetSe microgreens/sprouts while the SC SLP is pending."
+        },
+        {
+          id: "Q13",
+          section: "sec4",
+          title: "Udyam registration.",
+          context: "Single unified registration vs separate registrations, and Individual vs HUF entity ownership.",
+          note: "Udyam registration is PAN-based—one PAN can hold only one Udyam registration, though you can add multiple NIC activity codes (manufacturing/services) under the same registration. Therefore, decide first which entity owns which venture: e.g., graphic design services in your Individual name (Vipul Anand) vs farm/processing/microgreens in Individual or HUF name. Separate Udyam registrations are only possible across different PANs (Individual vs HUF).",
+          caCheck: "Confirm optimal NIC codes and whether to register separate Udyam for the HUF once business operations commence under it."
+        },
+        {
+          id: "Q14",
+          section: "sec4",
+          title: "Presumptive taxation (Section 58, Income-tax Act 2025).",
+          context: "Eligibility, turnover limits, deemed profit rates, and lock-in (noting HUF vs Individual/Firm rules).",
+          note: "Section 58 consolidates earlier 44AD/44ADA/44AE provisions. (a) Business (Table Sl. No. 1): Eligible assessees include resident Individual, HUF, or Partnership Firm (not LLP). Turnover limit ₹2 crore (₹3 crore if cash receipts ≤ 5%). Deemed profit: 6% digital/banking turnover, 8% other. Carries a 5-year lock-in if you opt out. (b) Specified Profession (Table Sl. No. 3, 50% of gross receipts, limit ₹50L / ₹75L if cash ≤ 5%): Available ONLY to resident Individual or Partnership Firm (not LLP). HUFs are NOT eligible for the profession row. Graphic design may fall under technical/professional services depending on scope.",
+          caCheck: "Confirm whether graphic design receipts are best treated under business (6%/8%) or specified profession (50%), and check the 5-year lock-in impact."
+        },
+        {
+          id: "Q15",
+          section: "sec4",
+          title: "GST.",
+          context: "Registration triggers for graphic design services and processed/packaged KhetSe produce.",
+          note: "Threshold for GST registration in Haryana is ₹20 lakh aggregate turnover for services (graphic design) and ₹40 lakh for exclusive supply of goods (subject to state/category exceptions). Pure agricultural produce (unprocessed raw produce sold by an agriculturist) is generally exempt from GST, whereas processed/packaged/branded produce (like packaged microgreens/value-added sprouts if deemed processed) and graphic design services count toward taxable aggregate turnover. Note: aggregate turnover includes BOTH exempt and taxable supplies to determine the registration threshold.",
+          caCheck: "Review exact KhetSe product packaging/processing classification and combined turnover across graphic design + farm/processed goods."
+        }
+      ];
+
+      function defaultState() {
+        var answers = {};
+        QUESTIONS.forEach(function (q) {
+          answers[q.id] = {
+            status: "Pre-briefed",
+            ca: "Both",
+            response: ""
+          };
+        });
+        return {
+          answers: answers,
+          decisionLog: "",
+          activeSection: "all",
+          searchQuery: ""
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          var parsed = JSON.parse(raw);
+          var base = defaultState();
+          if (parsed && typeof parsed === "object") {
+            if (parsed.answers && typeof parsed.answers === "object") {
+              QUESTIONS.forEach(function (q) {
+                if (parsed.answers[q.id]) {
+                  base.answers[q.id] = {
+                    status: parsed.answers[q.id].status || "Pre-briefed",
+                    ca: parsed.answers[q.id].ca || "Both",
+                    response: parsed.answers[q.id].response || ""
+                  };
+                }
+              });
+            }
+            if (typeof parsed.decisionLog === "string") {
+              base.decisionLog = parsed.decisionLog;
+            }
+          }
+          return base;
+        } catch (err) {
+          return defaultState();
+        }
+      }
+
+      var state = loadState();
+      var resetConfirmTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            answers: state.answers,
+            decisionLog: state.decisionLog
+          }));
+        } catch (err) {
+          // Ignore storage quota errors silently
+        }
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2200);
+      }
+
+      function updateCounters() {
+        var answered = 0;
+        var followup = 0;
+        var openCount = 0;
+        QUESTIONS.forEach(function (q) {
+          var st = (state.answers[q.id] && state.answers[q.id].status) || "Pre-briefed";
+          if (st === "Answered") answered++;
+          else if (st === "Follow-up") followup++;
+          else openCount++;
+        });
+        var prog = document.getElementById("progress-counter");
+        var openEl = document.getElementById("open-counter");
+        if (prog) prog.textContent = answered + " Answered · " + followup + " Follow-up";
+        if (openEl) openEl.textContent = openCount + " Open / Pre-briefed";
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&")
+          .replace(/</g, "<")
+          .replace(/>/g, ">")
+          .replace(/"/g, """)
+          .replace(/'/g, "&#39;");
+      }
+
+      function matchesFilters(q) {
+        if (state.activeSection !== "all" && q.section !== state.activeSection) {
+          return false;
+        }
+        var query = state.searchQuery.trim().toLowerCase();
+        if (!query) return true;
+        var ans = state.answers[q.id] || {};
+        var haystack = [
+          q.id,
+          q.title,
+          q.context,
+          q.note,
+          q.caCheck,
+          ans.status || "",
+          ans.ca || "",
+          ans.response || ""
+        ].join(" ").toLowerCase();
+        return haystack.indexOf(query) !== -1;
+      }
+
+      function render() {
+        var root = document.getElementById("questions-root");
+        if (!root) return;
+
+        var totalShown = 0;
+        var html = "";
+
+        SECTIONS.forEach(function (sec) {
+          if (state.activeSection !== "all" && sec.id !== state.activeSection) return;
+          var secQuestions = QUESTIONS.filter(function (q) {
+            return q.section === sec.id && matchesFilters(q);
+          });
+          if (secQuestions.length === 0) return;
+
+          totalShown += secQuestions.length;
+          html += '<section class="section-block" data-section-id="' + sec.id + '">';
+          html += '  <div class="section-header">';
+          html += '    <h2 class="section-title">' + escapeHtml(sec.title) + '</h2>';
+          html += '    <span class="section-count">' + secQuestions.length + (secQuestions.length === 1 ? " Item" : " Items") + '</span>';
+          html += '  </div>';
+
+          if (sec.context) {
+            html += '  <div class="context-banner"><strong>Instrument Context</strong>' + escapeHtml(sec.context) + '</div>';
+          }
+
+          html += '  <div class="cards-stack">';
+          secQuestions.forEach(function (q) {
+            var ans = state.answers[q.id] || { status: "Pre-briefed", ca: "Both", response: "" };
+            var statusClass = "status-" + ans.status;
+
+            html += '    <article class="q-card" data-qid="' + q.id + '">';
+            html += '      <div class="q-card-head">';
+            html += '        <div class="q-title-wrap">';
+            html += '          <span class="q-id">' + q.id + '</span>';
+            html += '          <h3 class="q-title">' + escapeHtml(q.title) + '</h3>';
+            html += '        </div>';
+            html += '        <div class="q-badges">';
+            html += '          <span class="status-pill ' + statusClass + '" id="badge-' + q.id + '">' + escapeHtml(ans.status) + '</span>';
+            html += '        </div>';
+            html += '      </div>';
+
+            html += '      <div class="q-card-body">';
+            html += '        <div>';
+            html += '          <div class="q-block-label">Original Question / Context</div>';
+            html += '          <p class="q-context">' + escapeHtml(q.context) + '</p>';
+            html += '        </div>';
+
+            html += '        <div>';
+            html += '          <div class="q-block-label">Pre-Meeting Working Note</div>';
+            html += '          <p class="q-note">' + escapeHtml(q.note) + '</p>';
+            html += '        </div>';
+
+            html += '        <div class="q-check"><strong>Key Check with CA:</strong>' + escapeHtml(q.caCheck) + '</div>';
+
+            html += '        <div class="q-controls">';
+            html += '          <div class="q-controls-row">';
+            html += '            <div class="control-field">';
+            html += '              <label for="status-' + q.id + '">Status</label>';
+            html += '              <select id="status-' + q.id + '" class="control-select" data-field="status" data-qid="' + q.id + '">';
+            ["Open", "Pre-briefed", "Answered", "Follow-up"].forEach(function (opt) {
+              html += '                <option value="' + opt + '"' + (ans.status === opt ? " selected" : "") + '>' + opt + '</option>';
+            });
+            html += '              </select>';
+            html += '            </div>';
+
+            html += '            <div class="control-field">';
+            html += '              <label for="ca-' + q.id + '">CA</label>';
+            html += '              <select id="ca-' + q.id + '" class="control-select" data-field="ca" data-qid="' + q.id + '">';
+            ["Jony Arora", "Sumit Gera", "Both"].forEach(function (opt) {
+              html += '                <option value="' + opt + '"' + (ans.ca === opt ? " selected" : "") + '>' + opt + '</option>';
+            });
+            html += '              </select>';
+            html += '            </div>';
+            html += '          </div>';
+
+            html += '          <div>';
+            html += '            <div class="q-block-label">Actual CA Response</div>';
+            html += '            <textarea class="ca-response-area" data-field="response" data-qid="' + q.id + '" placeholder="Type CA guidance, confirmation, or follow-up action for ' + q.id + '...">' + escapeHtml(ans.response) + '</textarea>';
+            html += '          </div>';
+            html += '        </div>';
+            html += '      </div>';
+            html += '    </article>';
+          });
+          html += '  </div>';
+          html += '</section>';
+        });
+
+        if (totalShown === 0) {
+          html = '<div class="empty-state">No questions match your current filter or search term.</div>';
+        }
+
+        root.innerHTML = html;
+        updateCounters();
+      }
+
+      // Event Delegation for Question Controls
+      document.getElementById("questions-root").addEventListener("change", function (e) {
+        var target = e.target;
+        var qid = target.getAttribute("data-qid");
+        var field = target.getAttribute("data-field");
+        if (!qid || !field) return;
+
+        if (!state.answers[qid]) {
+          state.answers[qid] = { status: "Pre-briefed", ca: "Both", response: "" };
+        }
+        state.answers[qid][field] = target.value;
+        saveState();
+
+        if (field === "status") {
+          var badge = document.getElementById("badge-" + qid);
+          if (badge) {
+            badge.textContent = target.value;
+            badge.className = "status-pill status-" + target.value;
+          }
+          updateCounters();
+        }
+      });
+
+      document.getElementById("questions-root").addEventListener("input", function (e) {
+        var target = e.target;
+        var qid = target.getAttribute("data-qid");
+        var field = target.getAttribute("data-field");
+        if (!qid || field !== "response") return;
+
+        if (!state.answers[qid]) {
+          state.answers[qid] = { status: "Pre-briefed", ca: "Both", response: "" };
+        }
+        state.answers[qid].response = target.value;
+        saveState();
+      });
+
+      // Decision Log
+      var decisionInput = document.getElementById("decision-log-input");
+      if (decisionInput) {
+        decisionInput.value = state.decisionLog || "";
+        decisionInput.addEventListener("input", function () {
+          state.decisionLog = decisionInput.value;
+          saveState();
+        });
+      }
+
+      // Search Input
+      var searchInput = document.getElementById("search-input");
+      if (searchInput) {
+        searchInput.addEventListener("input", function () {
+          state.searchQuery = searchInput.value;
+          render();
+        });
+      }
+
+      // Section Filter Tabs
+      var tabsContainer = document.getElementById("section-tabs");
+      if (tabsContainer) {
+        tabsContainer.addEventListener("click", function (e) {
+          var btn = e.target.closest(".tab-btn");
+          if (!btn) return;
+          state.activeSection = btn.getAttribute("data-section") || "all";
+          Array.prototype.forEach.call(tabsContainer.querySelectorAll(".tab-btn"), function (el) {
+            var active = el === btn;
+            el.classList.toggle("active", active);
+            el.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          render();
+        });
+      }
+
+      // Export JSON
+      document.getElementById("btn-export").addEventListener("click", function () {
+        var payload = {
+          title: "CA Pre-Meeting Working Notes — Vipul Anand",
+          exportedAt: new Date().toISOString(),
+          taxContext: "Income-tax Act, 2025 · Tax Year 2026–27",
+          cas: ["Jony Arora", "Sumit Gera"],
+          sections: SECTIONS,
+          questions: QUESTIONS.map(function (q) {
+            var ans = state.answers[q.id] || { status: "Pre-briefed", ca: "Both", response: "" };
+            return {
+              id: q.id,
+              section: q.section,
+              title: q.title,
+              context: q.context,
+              workingNote: q.note,
+              caCheck: q.caCheck,
+              status: ans.status,
+              assignedCA: ans.ca,
+              actualCAResponse: ans.response
+            };
+          }),
+          decisionLog: state.decisionLog
+        };
+
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "ca-pre-meeting-notes-vipul-anand-2026-12-22.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast("Exported JSON snapshot.");
+      });
+
+      // Reset Saved (two-step inline confirmation, no confirm())
+      var resetBtn = document.getElementById("btn-reset");
+      resetBtn.addEventListener("click", function () {
+        if (!resetBtn.classList.contains("confirming")) {
+          resetBtn.classList.add("confirming");
+          resetBtn.textContent = "Click Again to Reset";
+          clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = setTimeout(function () {
+            resetBtn.classList.remove("confirming");
+            resetBtn.textContent = "Reset Saved";
+          }, 3500);
+          return;
+        }
+
+        clearTimeout(resetConfirmTimer);
+        resetBtn.classList.remove("confirming");
+        resetBtn.textContent = "Reset Saved";
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // ignore
+        }
+        state = defaultState();
+        if (searchInput) searchInput.value = "";
+        if (decisionInput) decisionInput.value = "";
+        Array.prototype.forEach.call(tabsContainer.querySelectorAll(".tab-btn"), function (el) {
+          var isAll = el.getAttribute("data-section") === "all";
+          el.classList.toggle("active", isAll);
+          el.setAttribute("aria-selected", isAll ? "true" : "false");
+        });
+        render();
+        showToast("Cleared saved responses and Decision Log.");
+      });
+
+      // Print / PDF
+      document.getElementById("btn-print").addEventListener("click", function () {
+        window.print();
+      });
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>
