@@ -1,1302 +1,598 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-IN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CA Pre-Meeting Working Notes — Vipul Anand</title>
-  <style>
-    /* =========================================================
-       SWISS LEDGER DESIGN TOKENS
-       Neutral off-white paper, slate/charcoal ink, crisp rules
-       ========================================================= */
-    :root {
-      --bg-paper: #f6f5f1;
-      --bg-surface: #ffffff;
-      --bg-subtle: #efede7;
-      --bg-tint: #f8f7f3;
-      --ink-primary: #1a202c;
-      --ink-secondary: #4a5568;
-      --ink-muted: #718096;
-      --border-hairline: #d6d3cb;
-      --border-strong: #1a202c;
-      --accent-slate: #2b4c65;
-      --accent-slate-soft: #e9eff4;
-      --accent-amber: #8c5a18;
-      --accent-amber-soft: #faf3e6;
-      --accent-green: #1f5c3a;
-      --accent-green-soft: #e9f4ee;
-      --accent-red: #8b2635;
-      --accent-red-soft: #faecef;
-      --radius: 4px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      font-size: 15px;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-paper);
-      color: var(--ink-primary);
-      font-family: var(--font-sans);
-      line-height: 1.55;
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
-    }
-
-    /* =========================================================
-       HEADER / MASTHEAD
-       ========================================================= */
-    .masthead {
-      border-top: 3px solid var(--border-strong);
-      border-bottom: 1px solid var(--border-hairline);
-      padding: 20px 0 18px;
-      margin-bottom: 20px;
-    }
-
-    .masthead-kicker {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--accent-slate);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    .masthead h1 {
-      margin: 0 0 8px;
-      font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      color: var(--ink-primary);
-    }
-
-    .masthead-subtitle {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--ink-secondary);
-      line-height: 1.45;
-    }
-
-    /* =========================================================
-       SUMMARY STRIP
-       ========================================================= */
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius);
-      margin-bottom: 18px;
-      overflow: hidden;
-    }
-
-    .summary-cell {
-      padding: 12px 16px;
-      border-right: 1px solid var(--border-hairline);
-    }
-
-    .summary-cell:last-child {
-      border-right: none;
-    }
-
-    .summary-label {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink-muted);
-      margin-bottom: 3px;
-    }
-
-    .summary-value {
-      font-size: 0.98rem;
-      font-weight: 650;
-      color: var(--ink-primary);
-      line-height: 1.25;
-    }
-
-    .summary-sub {
-      font-size: 0.76rem;
-      color: var(--ink-secondary);
-      margin-top: 2px;
-    }
-
-    /* =========================================================
-       TOP ACTION BAR
-       ========================================================= */
-    .action-bar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(246, 245, 241, 0.96);
-      backdrop-filter: blur(4px);
-      border-top: 1px solid var(--border-hairline);
-      border-bottom: 1px solid var(--border-hairline);
-      padding: 10px 0;
-      margin-bottom: 24px;
-    }
-
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .search-wrap {
-      flex: 1 1 240px;
-      min-width: 200px;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 7px 11px;
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius);
-      background: var(--bg-surface);
-      color: var(--ink-primary);
-      font-family: inherit;
-      font-size: 0.88rem;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent-slate);
-    }
-
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .btn {
-      appearance: none;
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-surface);
-      color: var(--ink-primary);
-      font-family: var(--font-sans);
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 7px 12px;
-      border-radius: var(--radius);
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .btn:hover {
-      background: var(--bg-subtle);
-      border-color: #b5b0a5;
-    }
-
-    .btn-primary {
-      background: var(--ink-primary);
-      color: #ffffff;
-      border-color: var(--ink-primary);
-    }
-
-    .btn-primary:hover {
-      background: #2d3748;
-      border-color: #2d3748;
-    }
-
-    .btn-danger {
-      color: var(--accent-red);
-      border-color: #dfbcc2;
-    }
-
-    .btn-danger:hover {
-      background: var(--accent-red-soft);
-      border-color: var(--accent-red);
-    }
-
-    .btn-danger.confirming {
-      background: var(--accent-red);
-      color: #ffffff;
-      border-color: var(--accent-red);
-    }
-
-    .tabs-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .tab-btn {
-      appearance: none;
-      border: 1px solid var(--border-hairline);
-      background: transparent;
-      color: var(--ink-secondary);
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: var(--radius);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--ink-primary);
-      background: var(--bg-subtle);
-    }
-
-    .tab-btn.active {
-      background: var(--accent-slate);
-      color: #ffffff;
-      border-color: var(--accent-slate);
-    }
-
-    /* =========================================================
-       TOAST NOTIFICATION
-       ========================================================= */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--ink-primary);
-      color: #ffffff;
-      font-size: 0.84rem;
-      font-weight: 500;
-      padding: 10px 14px;
-      border-radius: var(--radius);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
-      opacity: 0;
-      transform: translateY(8px);
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 100;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* =========================================================
-       SECTIONS & CONTEXT BANNER
-       ========================================================= */
-    .section-block {
-      margin-bottom: 32px;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 2px solid var(--border-strong);
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .section-count {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--ink-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .context-banner {
-      background: var(--accent-slate-soft);
-      border-left: 3px solid var(--accent-slate);
-      padding: 10px 14px;
-      font-size: 0.86rem;
-      color: var(--ink-primary);
-      margin-bottom: 14px;
-      border-radius: 0 var(--radius) var(--radius) 0;
-    }
-
-    .context-banner strong {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent-slate);
-      margin-right: 6px;
-    }
-
-    /* =========================================================
-       QUESTION CARDS
-       ========================================================= */
-    .cards-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .q-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius);
-      overflow: hidden;
-      page-break-inside: avoid;
-      break-inside: avoid;
-    }
-
-    .q-card-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      background: var(--bg-tint);
-      border-bottom: 1px solid var(--border-hairline);
-    }
-
-    .q-title-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      flex: 1 1 320px;
-    }
-
-    .q-id {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #ffffff;
-      background: var(--ink-primary);
-      padding: 2px 7px;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    .q-title {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--ink-primary);
-      line-height: 1.3;
-    }
-
-    .q-badges {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .status-pill {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 3px 8px;
-      border-radius: 3px;
-      border: 1px solid transparent;
-    }
-
-    .status-Open {
-      background: var(--bg-subtle);
-      color: var(--ink-secondary);
-      border-color: var(--border-hairline);
-    }
-
-    .status-Pre-briefed {
-      background: var(--accent-slate-soft);
-      color: var(--accent-slate);
-      border-color: #c2d4e2;
-    }
-
-    .status-Answered {
-      background: var(--accent-green-soft);
-      color: var(--accent-green);
-      border-color: #b7dec7;
-    }
-
-    .status-Follow-up {
-      background: var(--accent-amber-soft);
-      color: var(--accent-amber);
-      border-color: #e4cfa3;
-    }
-
-    .q-card-body {
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .q-block-label {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--ink-muted);
-      margin-bottom: 4px;
-    }
-
-    .q-context {
-      font-size: 0.88rem;
-      color: var(--ink-secondary);
-      margin: 0;
-    }
-
-    .q-note {
-      font-size: 0.92rem;
-      color: var(--ink-primary);
-      margin: 0;
-      line-height: 1.58;
-    }
-
-    .q-check {
-      background: var(--accent-amber-soft);
-      border: 1px solid #ead7b0;
-      border-radius: var(--radius);
-      padding: 8px 12px;
-      font-size: 0.86rem;
-      color: var(--ink-primary);
-    }
-
-    .q-check strong {
-      font-family: var(--font-mono);
-      font-size: 0.69rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent-amber);
-      margin-right: 6px;
-    }
-
-    .q-controls {
-      border-top: 1px dashed var(--border-hairline);
-      padding-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .q-controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .control-field {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .control-field label {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-muted);
-    }
-
-    .control-select {
-      padding: 5px 8px;
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius);
-      background: var(--bg-surface);
-      color: var(--ink-primary);
-      font-family: var(--font-sans);
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .ca-response-area {
-      width: 100%;
-      min-height: 68px;
-      padding: 8px 10px;
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius);
-      background: var(--bg-tint);
-      color: var(--ink-primary);
-      font-family: var(--font-sans);
-      font-size: 0.88rem;
-      line-height: 1.45;
-      resize: vertical;
-      outline: none;
-    }
-
-    .ca-response-area:focus {
-      border-color: var(--accent-slate);
-      background: var(--bg-surface);
-    }
-
-    /* =========================================================
-       DECISION LOG
-       ========================================================= */
-    .decision-log {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-top: 3px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-top: 28px;
-      page-break-inside: avoid;
-      break-inside: avoid;
-    }
-
-    .decision-log h2 {
-      margin: 0 0 4px;
-      font-size: 1.08rem;
-      font-weight: 700;
-    }
-
-    .decision-log p {
-      margin: 0 0 10px;
-      font-size: 0.84rem;
-      color: var(--ink-secondary);
-    }
-
-    .decision-textarea {
-      width: 100%;
-      min-height: 130px;
-      padding: 10px 12px;
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius);
-      background: var(--bg-tint);
-      color: var(--ink-primary);
-      font-family: var(--font-sans);
-      font-size: 0.9rem;
-      line-height: 1.5;
-      resize: vertical;
-      outline: none;
-    }
-
-    .decision-textarea:focus {
-      border-color: var(--accent-slate);
-      background: var(--bg-surface);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 20px;
-      background: var(--bg-surface);
-      border: 1px dashed var(--border-hairline);
-      border-radius: var(--radius);
-      color: var(--ink-muted);
-      font-size: 0.92rem;
-    }
-
-    /* =========================================================
-       FOOTER
-       ========================================================= */
-    .footer {
-      margin-top: 36px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-hairline);
-      font-size: 0.78rem;
-      color: var(--ink-muted);
-      text-align: center;
-      line-height: 1.5;
-    }
-
-    /* =========================================================
-       RESPONSIVE
-       ========================================================= */
-    @media (max-width: 760px) {
-      .summary-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .summary-cell:nth-child(2) {
-        border-right: none;
-      }
-      .summary-cell:nth-child(1),
-      .summary-cell:nth-child(2) {
-        border-bottom: 1px solid var(--border-hairline);
-      }
-      .masthead h1 {
-        font-size: 1.4rem;
-      }
-    }
-
-    /* =========================================================
-       PRINT / PDF OPTIMIZATION
-       ========================================================= */
-    @media print {
-      @page {
-        margin: 12mm 12mm 14mm;
-        size: A4 portrait;
-      }
-      body {
-        background: #ffffff;
-        color: #000000;
-        font-size: 10pt;
-      }
-      .container {
-        max-width: 100%;
-        padding: 0;
-      }
-      .action-bar,
-      .toast,
-      .btn,
-      .tabs-row {
-        display: none !important;
-      }
-      .summary-strip,
-      .q-card,
-      .decision-log {
-        border-color: #999999;
-        box-shadow: none;
-      }
-      .q-card {
-        margin-bottom: 10px;
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-      .q-card-head {
-        background: #f2f2f2 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .context-banner,
-      .q-check {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .ca-response-area,
-      .decision-textarea {
-        background: #ffffff;
-        border: 1px solid #bbbbbb;
-        min-height: 52px;
-        resize: none;
-      }
-      .control-select {
-        border: none;
-        padding: 0;
-        font-weight: 600;
-        appearance: none;
-        -webkit-appearance: none;
-      }
-    }
-  </style>
+<!--
+  CA pre-meeting working notes (responses/)
+  Research and working notes: made by Gemini, 22 Dec 2026 (Drive file ca-pre-meeting-notes.html, folder ca-table-queries).
+  24 Dec 2026: restyled at Vipul Anand's request to match the karta/ section (same styles, header and navigation),
+  and linked as "Responses" from the site navigation. The research wording is unchanged, except:
+    · a "To confirm with the CA" note on Q7 (Chander Sen 1986; Pehowa municipal limits),
+    · one note that the new-Act section numbers need CA confirmation,
+    · one note that typed answers save only in this browser.
+  Questions come from queries/ (the CA table). Typed answers stay in this browser (localStorage key kept from 22 Dec,
+  so anything already typed survives). The home page search reads the panels (details.panel[id]) of this page live.
+  General reference, not legal or tax advice.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CA pre-meeting working notes: responses to the 15 questions</title>
+<meta name="description" content="Researched working notes on the 15 CA table questions, with a key check for the CA, status, the CA's answer and a decision log kept in the browser.">
+<meta name="author" content="Vipul Anand">
+<meta name="theme-color" content="#2E2C27">
+<link rel="canonical" href="https://huf.vipulanand.in/responses/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232E2C27'/%3E%3Ctext x='50' y='66' font-size='34' text-anchor='middle' fill='%23C6613F' font-family='Georgia'%3EHUF%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:swap;
+  src:url(data:font/woff2;base64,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) format("woff2-variations");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --bg:#2E2C27; --bg2:#37342E; --bg3:#423E37; --line:#57524A;
+  --ink:#EFE9DF; --muted:#B9B0A2; --clay:#C6613F; --clay2:#E08A6A;
+  --ok:#8FB47A; --warn:#D9A54A;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--sans)}
+a{color:var(--clay2);text-underline-offset:.18em}
+a:hover{color:#F2A385}
+a:focus-visible,button:focus-visible,input:focus-visible,abbr:focus-visible,summary:focus-visible{outline:2px solid var(--clay);outline-offset:2px;border-radius:3px}
+.skip{position:absolute;left:-999px;top:0;background:var(--clay);color:#fff;padding:.5rem 1rem;z-index:10}
+.skip:focus{left:1rem}
+.top{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;padding:.8rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line)}
+.brand{font-family:var(--serif);font-weight:650;font-size:1.15rem;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:1rem;flex-wrap:wrap;margin-left:auto;font-size:.93rem}
+.top nav a{color:var(--muted);text-decoration:none}
+.top nav a:hover{color:var(--ink)}
+main{max-width:56rem;margin:0 auto;padding:1.6rem clamp(1rem,4vw,2.5rem) 3rem}
+.kicker{font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 .5rem}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.8rem,4.5vw,2.6rem);line-height:1.15;margin:0 0 .8rem}
+h2{font-family:var(--serif);font-weight:600;font-size:1.45rem;margin:0}
+h3{font-size:1.05rem;margin:0}
+.sub-h{font-size:1.08rem;margin:1.4rem 0 .4rem;color:var(--clay2);font-weight:700}
+p,ul,ol{margin:0 0 .9rem}
+li{margin-bottom:.35rem}
+.lede{font-size:1.08rem;color:var(--ink)}
+.meta{font-size:.9rem;color:var(--muted)}
+.toc{font-size:.92rem;line-height:2;margin:.6rem 0 1.2rem;color:var(--muted)}
+.toc a{margin-right:.9rem;white-space:nowrap}
+
+/* pills */
+.pill{display:inline-block;font-family:var(--sans);font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.1rem .5rem;border-radius:999px;vertical-align:.12em;white-space:nowrap}
+.p-grok{background:var(--clay);color:#fff}
+.p-link{background:var(--bg3);color:var(--ok);border:1px solid var(--ok)}
+.p-confirm{background:var(--bg3);color:var(--warn);border:1px solid var(--warn)}
+.p-aware{background:var(--clay);color:#fff;font-size:.78rem;padding:.18rem .7rem}
+.under{display:table;margin:.15rem 0 .8rem}
+
+/* toolbar: search + expand/collapse */
+.tools{position:sticky;top:0;z-index:20;background:rgba(46,44,39,.96);backdrop-filter:blur(4px);
+  border:1px solid var(--line);border-radius:.6rem;padding:.7rem .8rem;margin:1rem 0 1.2rem;
+  display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.tools label.s{flex:1 1 18rem;display:flex;align-items:center;gap:.5rem;background:var(--bg2);border:1px solid var(--line);border-radius:.45rem;padding:0 .6rem}
+.tools label.s:focus-within{border-color:var(--clay)}
+.tools input[type=search]{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:inherit;font-size:.98rem;padding:.55rem 0;outline:none}
+.tools input[type=search]::placeholder{color:var(--muted)}
+.tools button{font:inherit;font-size:.88rem;font-weight:600;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:.45rem;padding:.45rem .8rem;cursor:pointer}
+.tools button:hover{border-color:var(--clay)}
+.count{font-size:.88rem;color:var(--muted);min-width:8rem}
+.count b{color:var(--clay2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* collapsible panels */
+details.panel{border:1px solid var(--line);border-radius:.6rem;background:var(--bg2);margin:0 0 .8rem;scroll-margin-top:5.5rem}
+details.panel > summary{cursor:pointer;list-style:none;padding:.85rem 1rem;display:flex;align-items:baseline;gap:.7rem}
+details.panel > summary::-webkit-details-marker{display:none}
+details.panel > summary::before{content:"+";flex:0 0 auto;color:var(--clay2);font-family:var(--mono);font-weight:700;font-size:1.1rem;line-height:1;width:1rem}
+details.panel[open] > summary::before{content:"\2212"}
+details.panel > summary .st{flex:1}
+details.panel > .body{padding:.2rem 1rem 1rem 2.7rem;border-top:1px solid var(--bg3)}
+details.panel.top-level{border-left:4px solid var(--clay)}
+details.panel.sec-a{border-left-color:var(--clay)}
+details.panel.sec-b{border-left-color:var(--warn)}
+details.sub{background:var(--bg);border-radius:.45rem;margin:.6rem 0}
+details.sub > summary{padding:.6rem .8rem}
+details.sub > .body{padding:.4rem .8rem .6rem 2.4rem}
+details.sub .sub-h{color:var(--ink);font-family:var(--serif);font-weight:600;font-size:1.05rem}
+.num{color:var(--clay2);margin-right:.45rem;font-family:var(--mono);font-size:.9em}
+details.panel.nomatch{display:none}
+details.panel:target{border-color:var(--clay);box-shadow:0 0 0 2px rgba(198,97,63,.35)}
+mark{background:var(--warn);color:#1F1D1A;border-radius:2px;padding:0 .1em}
+mark.cur{background:var(--clay);color:#fff}
+
+aside{border-left:3px solid var(--clay);background:var(--bg3);padding:.7rem 1rem;margin:1rem 0 1.2rem;font-size:.95rem;border-radius:0 .4rem .4rem 0}
+aside .lbl{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--clay2);font-weight:700;margin-bottom:.2rem}
+aside.confirm{border-left-color:var(--warn)}
+aside.confirm .lbl{color:var(--warn)}
+.part{margin:2.2rem 0 .8rem;padding-top:1.2rem;border-top:1px solid var(--line);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tw{overflow-x:auto;margin:.6rem 0 1rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th{text-align:left;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:.4rem .8rem .5rem 0;border-bottom:1px solid var(--line)}
+td{padding:.55rem .8rem .55rem 0;border-bottom:1px solid var(--bg3);vertical-align:top}
+.url{font-family:var(--mono);font-size:.8rem;color:var(--muted);word-break:break-all}
+.disclaimer{border:1px solid var(--line);border-radius:.6rem;padding:.9rem 1.1rem;background:var(--bg2);margin:1rem 0}
+
+abbr.ab{text-decoration:underline dotted var(--clay2);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;border-radius:3px}
+abbr.ab:hover,abbr.ab:focus-visible,abbr.ab.on{background:var(--bg3)}
+#abbr-tip{position:absolute;z-index:50;max-width:300px;background:#1F1D1A;color:var(--ink);border:1px solid var(--clay);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.4);user-select:text;-webkit-user-select:text}
+#abbr-tip[hidden]{display:none}
+#abbr-tip .t-ab{display:block;font-weight:700;color:var(--clay2);letter-spacing:.03em;font-size:12px;margin-bottom:2px}
+#abbr-tip .t-act{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#abbr-tip button,.copy-all{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer}
+#abbr-tip button:hover,.copy-all:hover{background:var(--bg3)}
+#abbr-tip::after{content:"";position:absolute;left:var(--ax,50%);border:7px solid transparent;transform:translateX(-50%)}
+#abbr-tip.up::after{top:100%;border-top-color:var(--clay)}
+#abbr-tip.down::after{bottom:100%;border-bottom-color:var(--clay)}
+.copy-all{margin:4px 0 10px}
+.foot{border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;max-width:56rem;margin:0 auto;padding:1.2rem clamp(1rem,4vw,2.5rem) 2rem}
+.foot p{margin:.3rem 0}
+@media (max-width:600px){
+  details.panel > .body{padding-left:1rem}
+  details.sub > .body{padding-left:.8rem}
+  .tools{position:static}
+  .tw table,.tw tbody,.tw tr,.tw td{display:block;width:100%}
+  .tw thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tw tr{border-bottom:1px solid var(--line);padding:.45rem 0}
+  .tw td{border-bottom:0;padding:.1rem 0}
+  .tw td:first-child{font-weight:700;color:var(--clay2)}
+}
+@media print{
+  #abbr-tip,.copy-all,.tools,.top,.skip{display:none}
+  body{background:#fff;color:#000}
+  details.panel,details.sub{border-color:#999;background:#fff}
+  details.panel > .body,details.sub > .body{display:block!important}
+  a{color:#000}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* karta/ section additions */
+.p-law{background:var(--bg3);color:var(--clay2);border:1px solid var(--clay2)}
+.p-good{background:var(--bg3);color:var(--ok);border:1px solid var(--ok)}
+.crumbs{font-size:.9rem;color:var(--muted);margin:0 0 .9rem}
+.crumbs a{color:var(--muted)}
+.answer{font-size:1.18rem;line-height:1.55;border-left:4px solid var(--clay);padding:.2rem 0 .2rem 1rem;margin:0 0 1rem}
+aside.pro{border-left-color:var(--muted);font-size:.9rem}
+aside.pro .lbl{color:var(--muted)}
+.y{color:var(--ok)}.m{color:var(--warn)}.n{color:var(--clay2)}
+.cks{list-style:none;padding:0}
+.cks li{display:flex;gap:.7rem;align-items:flex-start;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--bg3);margin:0}
+.cks label{display:flex;gap:.7rem;align-items:flex-start;cursor:pointer;flex:1}
+.cks input{width:1.15rem;height:1.15rem;margin:.3rem 0 0;accent-color:var(--clay);flex:0 0 auto}
+.cks .pill{margin-top:.35rem}
+.cks input:checked + span{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.9rem;margin:1.4rem 0 1.6rem}
+.card{display:block;border:1px solid var(--line);border-top:4px solid var(--clay);border-radius:.6rem;background:var(--bg2);padding:1rem 1.1rem;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--clay);color:var(--ink)}
+.card b{display:block;font-family:var(--serif);font-size:1.25rem;font-weight:600;margin-bottom:.3rem}
+.card span{color:var(--muted);font-size:.95rem}
+.qa{border-top:1px solid var(--bg3);padding:.6rem 0}
+.qa summary{cursor:pointer}
+.qa .ans{padding:.4rem 0 .2rem 1.1rem;color:var(--muted)}
+.qa .ans b{color:var(--ink)}
+.next{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;border-top:1px solid var(--line);padding-top:1rem;margin-top:1.6rem}
+blockquote{margin:0 0 .8rem;border-left:4px solid var(--clay);padding:.1rem 0 .1rem 1.1rem;font-family:var(--serif);font-size:1.12rem;line-height:1.6}
+.tplbar{display:flex;gap:.6rem;flex-wrap:wrap}
+.tpl{background:#fff;color:#1b1a18;padding:1.6rem 1.5rem;border-radius:.3rem;font-family:Georgia,"Times New Roman",serif;font-size:1rem;line-height:1.75}
+.tpl h3{text-align:center;font-size:1.2rem;margin:0 0 1rem;color:#1b1a18}
+.tpl .bl{display:inline-block;min-width:15rem;max-width:100%;border-bottom:1px solid #555;height:1.1em;vertical-align:baseline}
+.tpl .bl.s{min-width:8rem}
+.tpl table{margin:.6rem 0 1rem;font-size:.92rem;table-layout:fixed}
+.tpl th,.tpl td{border:1px solid #777;padding:.4rem .5rem;color:#1b1a18;text-transform:none;letter-spacing:0}
+.cks li.qq{display:block;padding:.7rem 0}
+.wr{display:none}
+@media (max-width:600px){.tpl{padding:1.1rem .9rem}.tpl .bl{min-width:9rem}.tpl table,.tpl tbody,.tpl tr,.tpl td{width:auto}}
+@media (max-width:600px){.cks li{flex-wrap:wrap;gap:.1rem .7rem}.cks .pill{margin:0 0 .2rem 1.85rem}}
+@media print{
+  :root{color-scheme:light}
+  body{font-size:11pt}
+  .crumbs,.toc,.next,#drill,#sources,#glossary{display:none}
+  .answer,.lede,.meta,.kicker,h1,h2,h3,.sub-h,.num,details.sub .sub-h,td,th,aside,aside .lbl,.pill,.cks input:checked + span{color:#000!important}
+  aside,.disclaimer,.pill{background:#fff!important;border-color:#777!important}
+  .cks li,td,th{border-color:#bbb!important}
+  .cks li,tr{break-inside:avoid}
+  .tplbar,#history{display:none}
+  .wr{display:block;margin:.3rem 0 .4rem 1.85rem}
+  .wr span{display:block;border-bottom:1px solid #999;height:2.1em;font-size:9pt;color:#555!important}
+  blockquote{color:#000}
+  #declaration,#letter{break-before:page}
+  .tpl{padding:0;font-size:11pt;line-height:1.5}
+  .tpl p,.tpl ol{margin-bottom:.5rem}.tpl td{padding:.28rem .5rem}
+  body.only-tpl *{visibility:hidden}
+  body.only-tpl .tpl.on,body.only-tpl .tpl.on *{visibility:visible}
+  body.only-tpl details.panel:not(:has(.tpl.on)),body.only-tpl header,body.only-tpl footer,body.only-tpl h1,body.only-tpl .answer,body.only-tpl .meta,body.only-tpl .next,body.only-tpl summary,body.only-tpl .tplbar,body.only-tpl details:has(.tpl.on) .body > p{display:none!important}
+  body.only-tpl details.panel{border:0;margin:0;break-before:auto!important}
+  body.only-tpl .body{border:0;padding:0}
+}
+
+/* responses/ page additions: CA meeting controls, in the karta/ section's style */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.7rem;margin:1.2rem 0 .4rem}
+.stat{border:1px solid var(--line);border-top:4px solid var(--clay);border-radius:.6rem;background:var(--bg2);padding:.7rem .9rem}
+.stat .k{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.stat b{display:block;font-family:var(--serif);font-weight:600;font-size:1.2rem;margin:.15rem 0 .05rem}
+.stat span{font-size:.88rem;color:var(--muted)}
+.tools select{font:inherit;font-size:.88rem;font-weight:600;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:.45rem;padding:.45rem .6rem}
+.tools button.danger:hover{border-color:var(--clay2);color:var(--clay2)}
+details.panel > summary .pill{margin-left:auto;align-self:center}
+.s-Open{background:var(--bg3);color:var(--clay2);border:1px solid var(--clay2)}
+.s-Pre-briefed{background:var(--bg3);color:var(--muted);border:1px solid var(--line)}
+.s-Answered{background:var(--bg3);color:var(--ok);border:1px solid var(--ok)}
+.s-Follow-up{background:var(--bg3);color:var(--warn);border:1px solid var(--warn)}
+.ctl{display:flex;flex-wrap:wrap;gap:.6rem 1rem;margin:1rem 0 .5rem}
+.ctl label,.resp-l{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:.2rem}
+.ctl select,.resp,#log{font:inherit;font-size:.95rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:.45rem;padding:.45rem .6rem}
+.resp,#log{width:100%;min-height:5.5rem;resize:vertical;line-height:1.5}
+.ctl select:focus-visible,.resp:focus-visible,#log:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.resp::placeholder,#log::placeholder{color:var(--muted)}
+.sec-ctx{margin-top:.2rem}
+.toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--bg3);color:var(--ink);border:1px solid var(--clay);border-radius:.45rem;padding:.55rem 1rem;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.toast.on{opacity:1}
+.empty{border:1px dashed var(--line);border-radius:.6rem;padding:1rem;color:var(--muted)}
+@media print{
+  .stats,.ctl select,.toast,.empty{display:none}
+  .resp,#log{border:1px solid #999;background:#fff;color:#000;min-height:0;resize:none}
+  .s-Open,.s-Pre-briefed,.s-Answered,.s-Follow-up{color:#000!important;border-color:#777!important}
+  details.panel.nomatch{display:block}
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <!-- MASTHEAD -->
-    <header class="masthead">
-      <div class="masthead-kicker">Swiss Ledger · Pre-Meeting Tax Working Paper</div>
-      <h1>CA Pre-Meeting Working Notes — Vipul Anand</h1>
-      <p class="masthead-subtitle">
-        Prepared for meeting with CAs Jony Arora &amp; Sumit Gera · Dec 22, 2026 · Based on huf.vipulanand.in/queries/ · Personal working reference (verify against exact filings with CAs).
-      </p>
-    </header>
-
-    <!-- SUMMARY STRIP -->
-    <section class="summary-strip" aria-label="Summary metrics">
-      <div class="summary-cell">
-        <div class="summary-label">Total Queries</div>
-        <div class="summary-value">15 Questions</div>
-        <div class="summary-sub">Q1–Q15 itemized</div>
-      </div>
-      <div class="summary-cell">
-        <div class="summary-label">Agenda Scope</div>
-        <div class="summary-value">4 Sections</div>
-        <div class="summary-sub">NCD · HUF · Carried Over · MSME</div>
-      </div>
-      <div class="summary-cell">
-        <div class="summary-label">Tax Regime Context</div>
-        <div class="summary-value">Income-tax Act, 2025</div>
-        <div class="summary-sub">Tax Year 2026–27</div>
-      </div>
-      <div class="summary-cell">
-        <div class="summary-label">Meeting Progress</div>
-        <div class="summary-value" id="progress-counter">0 Answered · 0 Follow-up</div>
-        <div class="summary-sub" id="open-counter">15 Open / Pre-briefed</div>
-      </div>
-    </section>
-
-    <!-- TOP ACTION BAR -->
-    <nav class="action-bar" aria-label="Filters and actions">
-      <div class="action-row">
-        <div class="search-wrap">
-          <input
-            type="search"
-            id="search-input"
-            class="search-input"
-            placeholder="Filter by keyword, Q#, section, or note (e.g. surcharge, HUF, Form 168)..."
-            aria-label="Search questions"
-          />
-        </div>
-        <div class="btn-group">
-          <button type="button" class="btn" id="btn-export">Export JSON</button>
-          <button type="button" class="btn btn-danger" id="btn-reset">Reset Saved</button>
-          <button type="button" class="btn btn-primary" id="btn-print">Print / PDF</button>
-        </div>
-      </div>
-      <div class="tabs-row" id="section-tabs" role="tablist" aria-label="Section filters">
-        <button type="button" class="tab-btn active" data-section="all" role="tab" aria-selected="true">All (15)</button>
-        <button type="button" class="tab-btn" data-section="sec1" role="tab" aria-selected="false">1. NCD Tax (5)</button>
-        <button type="button" class="tab-btn" data-section="sec2" role="tab" aria-selected="false">2. HUF (4)</button>
-        <button type="button" class="tab-btn" data-section="sec3" role="tab" aria-selected="false">3. Carried Over (2)</button>
-        <button type="button" class="tab-btn" data-section="sec4" role="tab" aria-selected="false">4. MSME &amp; GST (4)</button>
-      </div>
-    </nav>
-
-    <!-- QUESTIONS CONTAINER -->
-    <main id="questions-root"></main>
-
-    <!-- DECISION LOG -->
-    <section class="decision-log" aria-label="Meeting Decision Log">
-      <h2>Decision Log</h2>
-      <p>Capture agreed action items, filing postures, deadlines, and owners during the meeting. Saved automatically to this browser.</p>
-      <textarea
-        id="decision-log-input"
-        class="decision-textarea"
-        placeholder="e.g., 1. Confirm accrual basis working sheet for EFSL Series III&#10;2. Verify Pehowa Jamabandi title wording before HUF deposit&#10;3. Finalize graphic design entity (Individual vs HUF) &amp; Udyam NIC codes..."
-      ></textarea>
-    </section>
-
-    <!-- FOOTER -->
-    <footer class="footer">
-      Personal working notes · vipulanand.in · huf.vipulanand.in/queries/ · Always confirm statutory positions with CAs Jony Arora &amp; Sumit Gera before filing.
-    </footer>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/" target="_blank" rel="noopener">HUF Deed Suite</a>
+  <nav aria-label="Site"><a href="/rights/" target="_blank" rel="noopener">Rights</a><a href="/karta/" target="_blank" rel="noopener">Karta as manager</a><a href="/karta/verifying-returns/" target="_blank" rel="noopener">Verifying returns</a><a href="/karta/duties/" target="_blank" rel="noopener">Duties</a><a href="/karta/delegation/" target="_blank" rel="noopener">Delegation</a><a href="/karta/succession/" target="_blank" rel="noopener">If the Karta dies</a><a href="/karta/questions/" target="_blank" rel="noopener">Questions</a><a href="/responses/" target="_blank" rel="noopener" aria-current=page>Responses</a></nav>
+</header>
+<main id="main">
+<p class="crumbs"><a href="/" target="_blank" rel="noopener">HUF Deed Suite</a> / Responses</p>
+<p class="kicker">CA table · working paper</p>
+<h1>CA pre-meeting working notes</h1>
+<p class="answer">A researched note and a key check for each of the 15 questions on the <a href="/queries/" target="_blank" rel="noopener">CA table</a>. In the meeting, set each question&#8217;s status and type the CA&#8217;s answer under it.</p>
+<p class="meta">Prepared for the meeting with CAs Jony Arora &amp; Sumit Gera · 22 December 2026 · Research by Gemini · Personal working reference; verify against the exact filings with the CAs.</p>
+<aside class="confirm"><span class="lbl">To confirm</span>The notes quote the new Income-tax Act, 2025 (Sections 393, 99(3) and 58, Forms 168 and 121). Ask the CAs to confirm each section and form number before relying on it.</aside>
+<aside><span class="lbl">Saving your answers</span>What you type here is saved only in this browser. Use <strong>Export JSON</strong> or <strong>Print</strong> before you leave the meeting.</aside>
+<div class="stats">
+  <div class="stat"><span class="k">Questions</span><b>15</b><span>Q1 to Q15</span></div>
+  <div class="stat"><span class="k">Sections</span><b>4</b><span>NCD · HUF · Carried over · MSME</span></div>
+  <div class="stat"><span class="k">Law</span><b>Income-tax Act, 2025</b><span>Tax Year 2026&#8211;27</span></div>
+  <div class="stat"><span class="k">Meeting progress</span><b id="prog">0 answered · 0 follow-up</b><span id="openc">15 open or pre-briefed</span></div>
+</div>
+<div class="tools" role="search">
+  <label class="s"><span class="sr">Search the questions</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B9B0A2" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" id="q" placeholder="Search, e.g. surcharge, HUF, Form 168" autocomplete="off" enterkeyhint="search" aria-describedby="count">
+  </label>
+  <label class="sr" for="secf">Show section</label>
+  <select id="secf"><option value="all">All sections (15)</option><option value="sec1">Section 1: Cumulative NCD tax (5)</option><option value="sec2">Section 2: HUF (4)</option><option value="sec3">Section 3: Carried over from earlier (2)</option><option value="sec4">Section 4: Growing the ventures in MSME format (4)</option></select>
+  <span class="count" id="count" role="status" aria-live="polite"></span>
+  <button type="button" id="expand">Expand all</button>
+  <button type="button" id="collapse">Collapse all</button>
+  <button type="button" id="export">Export JSON</button>
+  <button type="button" id="printp">Print</button>
+  <button type="button" id="reset" class="danger">Clear saved</button>
+</div>
+<p class="part" id="sec1" data-sec="sec1">Section 1 · Cumulative NCD tax — EFSL Series III (₹50 lakh under consideration)</p>
+<aside class="sec-ctx" data-sec="sec1"><span class="lbl">Instrument context</span>Series III, 5 years, ₹1,000 → ₹1,600 (9.85% effective). ₹50 lakh matures at ~₹80 lakh around Dec 2031 (~₹30 lakh gain).</aside>
+<details class="panel top-level" id="q1" data-q="Q1" data-sec="sec1">
+  <summary><span class="num">Q1</span><h2 class="st">Accrual vs receipt basis.</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Report interest on cumulative NCD yearly as it accrues or all at maturity, and avoid double taxation when TDS is deducted in one go at maturity.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>Under mercantile/accrual accounting, interest on cumulative NCDs is typically offered annually as it accrues (~₹4.9L in Year 1 rising with compounding to ~₹7.2L in Year 5), avoiding a single ₹30L spike in Year 5. Under cash/receipt basis, it&#x27;s taxed in the maturity year. Problem if TDS at 10% (Section 393, Income-tax Act 2025) is deducted in one go at maturity: you get a TDS mismatch in AIS/Form 168. Solution: declare consistently on accrual basis, keep annual working papers, and carry forward TDS credit mismatch claims carefully (or reconcile under the credit-mismatch utility / carry-forward rules in the ITR when TDS hits in Year 5).</p>
+    <aside><span class="lbl">Key check with the CA</span>Confirm your historical method of accounting (cash vs mercantile) for Interest on Securities and how smoothly Form 168 TDS credit deferral works in practice.</aside>
+    <div class="ctl"><div><label for="st-q1">Status</label><select id="st-q1" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q1">CA</label><select id="ca-q1" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q1">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q1" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q1"></textarea>
   </div>
+</details>
+<details class="panel top-level" id="q2" data-q="Q2" data-sec="sec1">
+  <summary><span class="num">Q2</span><h2 class="st">Agricultural income and my rate.</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Partial integration effect of exempt agricultural income on the effective slab rate for NCD interest.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>Agricultural income is exempt from direct tax, but partial integration generally applies if (a) net agricultural income exceeds ₹5,000 AND (b) non-agricultural income exceeds the basic exemption limit. It is computed by adding exempt farm income to non-ag income to determine the slab rate on the top slice, then subtracting tax on (basic exemption + farm income). Because your farm income pushes non-ag income into higher slabs, each rupee of NCD interest can face your marginal slab rate (typically 20%–30% + cess) sooner.</p>
+    <aside><span class="lbl">Key check with the CA</span>Run the exact partial-integration calculation using your estimated net farm income for FY 2026–27 to FY 2030–31.</aside>
+    <div class="ctl"><div><label for="st-q2">Status</label><select id="st-q2" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q2">CA</label><select id="ca-q2" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q2">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q2" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q2"></textarea>
+  </div>
+</details>
+<details class="panel top-level" id="q3" data-q="Q3" data-sec="sec1">
+  <summary><span class="num">Q3</span><h2 class="st">Surcharge in the maturity year.</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Whether ~₹30 lakh landing in one year pushes total income over ₹50 lakh and triggers surcharge, and how to avoid it.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>If ~₹30 lakh lands in one year (cash basis) and pushes total non-agricultural income above ₹50 lakh, a 10% surcharge applies on income tax (with marginal relief just above ₹50 lakh). Note: agricultural income is used for rate-purposes partial integration, check with CA whether marginal relief interacts cleanly. Best ways to avoid the ₹50L surcharge cliff: (1) offer interest on accrual basis annually, (2) stagger maturities across years or entities (individual + HUF), or (3) hold/sell a tranche earlier on BSE.</p>
+    <aside><span class="lbl">Key check with the CA</span>Model total income in Dec 2031 under both cash and accrual bases.</aside>
+    <div class="ctl"><div><label for="st-q3">Status</label><select id="st-q3" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q3">CA</label><select id="ca-q3" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q3">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q3" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q3"></textarea>
+  </div>
+</details>
+<details class="panel top-level" id="q4" data-q="Q4" data-sec="sec1">
+  <summary><span class="num">Q4</span><h2 class="st">Selling on BSE before maturity.</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Whether selling listed cumulative NCDs on exchange after 12 months qualifies as LTCG rather than slab-rate interest, and recharacterization risk.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>For listed debentures/NCDs held over 12 months, gains from selling on a recognised stock exchange (BSE) generally qualify as Long-Term Capital Gain (LTCG) taxed at 12.5% without indexation (note: Finance Act rules on market-linked debentures / unlisted debt differ—regular listed fixed-coupon/cumulative NCDs sold on exchange before maturity remain a capital asset transfer). Risk: The Assessing Officer can scrutinize transactions sold just days before maturity as a colourable device to convert slab-rate interest into 12.5% LTCG. Keeping clean holding-period records and executing genuine open-market sales (not right on record date) reduces risk.</p>
+    <aside><span class="lbl">Key check with the CA</span>Verify current Income-tax Act, 2025 capital gains provisions for listed non-MLD cumulative NCDs and recommended exit buffer before record date.</aside>
+    <div class="ctl"><div><label for="st-q4">Status</label><select id="st-q4" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q4">CA</label><select id="ca-q4" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q4">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q4" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q4"></textarea>
+  </div>
+</details>
+<details class="panel top-level" id="q5" data-q="Q5" data-sec="sec1">
+  <summary><span class="num">Q5</span><h2 class="st">Old vs new regime.</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Current filing regime and which regime minimizes total tax outflow over the 5-year NCD horizon.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>The New Tax Regime is the default regime under the Income-tax Act, 2025. Without substantial Chapter VI-A deductions (80C/80D/home loan interest, etc.), the New Regime usually gives lower tax due to wider slabs and lower marginal rates. For the cumulative NCD, compare 5-year total outflow including surcharge/cess under both regimes with your exact deduction profile.</p>
+    <aside><span class="lbl">Key check with the CA</span>Confirm which regime you are filing on for AY 2026–27 / TY 2026–27 and run a 5-year total tax comparison.</aside>
+    <div class="ctl"><div><label for="st-q5">Status</label><select id="st-q5" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q5">CA</label><select id="ca-q5" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q5">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q5" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q5"></textarea>
+  </div>
+</details>
+<p class="part" id="sec2" data-sec="sec2">Section 2 · HUF — PAN now issued</p>
+<details class="panel top-level" id="q6" data-q="Q6" data-sec="sec2">
+  <summary><span class="num">Q6</span><h2 class="st">Which money can the HUF invest without clubbing?</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Clean HUF corpus sources vs member gifts and clubbing under Section 99(3) &amp; Form 121 (Section 393(6)).</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>Under Section 99(3) of the Income-tax Act, 2025, if a member transfers/gifts self-earned money into the HUF without adequate consideration, first-generation income earned on it is clubbed back to the member. However, second-generation income (income earned by reinvesting that first-generation income) belongs to the HUF. Clean, non-clubbed sources of HUF corpus are: (a) ancestral/coparcenary property, (b) inheritance via Will specifically bequeathing to the HUF, and (c) gifts from non-members/relatives (note: gifts exceeding ₹50,000 from non-relatives may be taxable in HUF&#x27;s hands). Also note: Form 121 (replacing Forms 15G/15H under Section 393(6) &amp; Rule 211 from TY 2026–27) cannot be used to shield clubbed income, and HUFs do not get the individual ₹12 lakh new-regime rebate.</p>
+    <aside><span class="lbl">Key check with the CA</span>Confirm the exact opening capital entry on the HUF balance sheet so it is documented as clean corpus.</aside>
+    <div class="ctl"><div><label for="st-q6">Status</label><select id="st-q6" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q6">CA</label><select id="ca-q6" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q6">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q6" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q6"></textarea>
+  </div>
+</details>
+<details class="panel top-level" id="q7" data-q="Q7" data-sec="sec2">
+  <summary><span class="num">Q7</span><h2 class="st">Pehowa ancestral land.</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Whether Pehowa land sale proceeds are HUF/coparcenary or individual property, required proof, and capital gains taxability.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>If the Pehowa land is inherited ancestral/coparcenary property held in the family line, sale proceeds belong to the HUF—not your individual capital—and avoid Section 99(3) clubbing. Documentation needed: Jamabandi / mutation records (Inteqal), family pedigree / partition deed or Will, and sale deed clearly recording capacity. Taxability of the sale itself: if the land qualifies as rural agricultural land (outside specified municipal limits/distance thresholds), it is not a capital asset and capital gains tax is exempt.</p>
+    <aside><span class="lbl">Key check with the CA</span>Verify municipal-limit distance criteria for Pehowa and inspect the exact Jamabandi title wording before depositing sale proceeds into the HUF bank account.</aside><aside class="confirm"><span class="lbl">To confirm with the CA (added 24 Dec 2026)</span><ul><li><strong>Whose land it is.</strong> Land inherited after 1956 usually counts as the heir&#8217;s own property, not <abbr class="ab" tabindex="0" title="Hindu Undivided Family">HUF</abbr> property (<em>CWT v. Chander Sen</em>, Supreme Court, 1986). That decides whether the sale money can go into the HUF without clubbing. Settle this before any money goes into the HUF bank account.</li><li><strong>Rural land test.</strong> Pehowa has a municipal committee, so land within about 2 km of its limits may count as urban, and then the sale would be taxable as a capital gain.</li></ul></aside>
+    <div class="ctl"><div><label for="st-q7">Status</label><select id="st-q7" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q7">CA</label><select id="ca-q7" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q7">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q7" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q7"></textarea>
+  </div>
+</details>
+<details class="panel top-level" id="q8" data-q="Q8" data-sec="sec2">
+  <summary><span class="num">Q8</span><h2 class="st">Applying in NCD issues through the HUF.</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Operational prerequisites and account setup sequence for investing in NCD issues in the HUF&#x27;s name.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>Sequence to execute before applying: (1) Open an HUF current/savings bank account in the HUF&#x27;s name using HUF PAN, Karta KYC (PAN/Aadhaar), HUF rubber stamp, and coparcener declaration letter; (2) Open an HUF Demat &amp; trading account linked to the HUF bank account (ASBA/UPI enabled where supported); (3) Apply in the HUF&#x27;s name strictly through the HUF bank account to maintain a clean audit trail.</p>
+    <aside><span class="lbl">Key check with the CA</span>Confirm any bank-specific HUF declaration format they recommend using.</aside>
+    <div class="ctl"><div><label for="st-q8">Status</label><select id="st-q8" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q8">CA</label><select id="ca-q8" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q8">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q8" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q8"></textarea>
+  </div>
+</details>
+<details class="panel top-level" id="q9" data-q="Q9" data-sec="sec2">
+  <summary><span class="num">Q9</span><h2 class="st">Splitting investments between me and the HUF.</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Optimal NCD and FD-ladder split between Individual and HUF, plus applicable exemptions/rebates.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>Goal is to keep both entities in lower slabs and below the ₹50L surcharge threshold. Use your clean HUF corpus (if Pehowa proceeds qualify) to build a separate NCD/FD ladder in the HUF&#x27;s name. Keep in mind: HUFs get their own basic exemption limit and lower slabs, but do NOT get the individual ₹12 lakh new-regime rebate or senior citizen exemptions.</p>
+    <aside><span class="lbl">Key check with the CA</span>Determine exact ₹ split between Vipul (Individual) and HUF based on current taxable income projections.</aside>
+    <div class="ctl"><div><label for="st-q9">Status</label><select id="st-q9" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q9">CA</label><select id="ca-q9" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q9">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q9" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q9"></textarea>
+  </div>
+</details>
+<p class="part" id="sec3" data-sec="sec3">Section 3 · Carried over from earlier</p>
+<details class="panel top-level" id="q10" data-q="Q10" data-sec="sec3">
+  <summary><span class="num">Q10</span><h2 class="st">Farm contract income.</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Classification as exempt agricultural income vs taxable lease/rental income.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>Lease/fixed-rent income where you do not bear agricultural risk or perform basic agricultural operations is generally classified as taxable non-agricultural income (Income from Other Sources). Genuine crop-sharing or contract farming where you retain operational participation and cultivation risk is generally agricultural income (exempt under Section 10(1) / equivalent 2025 provision). Ensure written agreements reflect actual operations and risk.</p>
+    <aside><span class="lbl">Key check with the CA</span>Review your contract farming agreement wording and payment structure to ensure defensible classification.</aside>
+    <div class="ctl"><div><label for="st-q10">Status</label><select id="st-q10" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q10">CA</label><select id="ca-q10" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q10">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q10" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q10"></textarea>
+  </div>
+</details>
+<details class="panel top-level" id="q11" data-q="Q11" data-sec="sec3">
+  <summary><span class="num">Q11</span><h2 class="st">TDS on existing ₹45 lakh monthly-payout NCD (matures 2031).</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Verification and credit claim across AIS, Form 26AS, and Form 168.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>Listed NCD issuers generally deduct 10% TDS on interest above the statutory threshold (verify whether monthly payouts are coded under Section 393). Check AIS and Form 26AS (up to AY 2026–27) / Form 168 (Annual Tax Statement from TY 2026–27 onwards under Income-tax Act, 2025). Reconcile gross monthly interest credited vs net received and claim full TDS credit in the ITR.</p>
+    <aside><span class="lbl">Key check with the CA</span>Reconcile the issuer&#x27;s TDS certificate (Form 16A equivalent) against AIS / Form 168 for the current year.</aside>
+    <div class="ctl"><div><label for="st-q11">Status</label><select id="st-q11" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q11">CA</label><select id="ca-q11" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q11">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q11" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q11"></textarea>
+  </div>
+</details>
+<p class="part" id="sec4" data-sec="sec4">Section 4 · Growing the ventures in MSME format</p>
+<details class="panel top-level" id="q12" data-q="Q12" data-sec="sec4">
+  <summary><span class="num">Q12</span><h2 class="st">Is my mushroom income really agricultural (tax-free)?</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Status after Madras HC ruling in British Agro Products, plus implications for wheat-straw shed and KhetSe microgreens/sprouts.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>In PCIT v. British Agro Products (India) Pvt. Ltd. (Madras HC, 9 May 2025, TCA Nos. 499 &amp; 500 of 2023), the High Court held that white button mushrooms grown in a factory under controlled conditions are NOT agricultural income and are taxable as business income. The Supreme Court has issued notice on the assessee&#x27;s SLP ((2025) 307 Taxman 1 (SC)), so the matter remains pending. Contrast your low-tech wheat-straw shed setup with an automated industrial climate-controlled factory—tribunals have ruled both ways depending on facts. For KhetSe microgreens and sprouts, growing on soil/medium with agricultural operations is stronger than pure hydroponic/factory sprouting, though scrutiny risk exists. Maintain clear cost/process documentation.</p>
+    <aside><span class="lbl">Key check with the CA</span>Assess defensive tax-return posture (exempt vs business income) for your wheat-straw shed and KhetSe microgreens/sprouts while the SC SLP is pending.</aside>
+    <div class="ctl"><div><label for="st-q12">Status</label><select id="st-q12" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q12">CA</label><select id="ca-q12" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q12">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q12" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q12"></textarea>
+  </div>
+</details>
+<details class="panel top-level" id="q13" data-q="Q13" data-sec="sec4">
+  <summary><span class="num">Q13</span><h2 class="st">Udyam registration.</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Single unified registration vs separate registrations, and Individual vs HUF entity ownership.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>Udyam registration is PAN-based—one PAN can hold only one Udyam registration, though you can add multiple NIC activity codes (manufacturing/services) under the same registration. Therefore, decide first which entity owns which venture: e.g., graphic design services in your Individual name (Vipul Anand) vs farm/processing/microgreens in Individual or HUF name. Separate Udyam registrations are only possible across different PANs (Individual vs HUF).</p>
+    <aside><span class="lbl">Key check with the CA</span>Confirm optimal NIC codes and whether to register separate Udyam for the HUF once business operations commence under it.</aside>
+    <div class="ctl"><div><label for="st-q13">Status</label><select id="st-q13" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q13">CA</label><select id="ca-q13" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q13">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q13" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q13"></textarea>
+  </div>
+</details>
+<details class="panel top-level" id="q14" data-q="Q14" data-sec="sec4">
+  <summary><span class="num">Q14</span><h2 class="st">Presumptive taxation (Section 58, Income-tax Act 2025).</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Eligibility, turnover limits, deemed profit rates, and lock-in (noting HUF vs Individual/Firm rules).</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>Section 58 consolidates earlier 44AD/44ADA/44AE provisions. (a) Business (Table Sl. No. 1): Eligible assessees include resident Individual, HUF, or Partnership Firm (not LLP). Turnover limit ₹2 crore (₹3 crore if cash receipts ≤ 5%). Deemed profit: 6% digital/banking turnover, 8% other. Carries a 5-year lock-in if you opt out. (b) Specified Profession (Table Sl. No. 3, 50% of gross receipts, limit ₹50L / ₹75L if cash ≤ 5%): Available ONLY to resident Individual or Partnership Firm (not LLP). HUFs are NOT eligible for the profession row. Graphic design may fall under technical/professional services depending on scope.</p>
+    <aside><span class="lbl">Key check with the CA</span>Confirm whether graphic design receipts are best treated under business (6%/8%) or specified profession (50%), and check the 5-year lock-in impact.</aside>
+    <div class="ctl"><div><label for="st-q14">Status</label><select id="st-q14" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q14">CA</label><select id="ca-q14" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q14">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q14" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q14"></textarea>
+  </div>
+</details>
+<details class="panel top-level" id="q15" data-q="Q15" data-sec="sec4">
+  <summary><span class="num">Q15</span><h2 class="st">GST.</h2><span class="pill s-Pre-briefed" data-badge></span></summary>
+  <div class="body">
+    <h3 class="sub-h">The question</h3>
+    <p>Registration triggers for graphic design services and processed/packaged KhetSe produce.</p>
+    <h3 class="sub-h">Working note</h3>
+    <p>Threshold for GST registration in Haryana is ₹20 lakh aggregate turnover for services (graphic design) and ₹40 lakh for exclusive supply of goods (subject to state/category exceptions). Pure agricultural produce (unprocessed raw produce sold by an agriculturist) is generally exempt from GST, whereas processed/packaged/branded produce (like packaged microgreens/value-added sprouts if deemed processed) and graphic design services count toward taxable aggregate turnover. Note: aggregate turnover includes BOTH exempt and taxable supplies to determine the registration threshold.</p>
+    <aside><span class="lbl">Key check with the CA</span>Review exact KhetSe product packaging/processing classification and combined turnover across graphic design + farm/processed goods.</aside>
+    <div class="ctl"><div><label for="st-q15">Status</label><select id="st-q15" data-f="status"><option>Open</option><option>Pre-briefed</option><option>Answered</option><option>Follow-up</option></select></div>
+      <div><label for="ca-q15">CA</label><select id="ca-q15" data-f="ca"><option>Jony Arora</option><option>Sumit Gera</option><option>Both</option></select></div></div>
+    <label class="resp-l" for="r-q15">The CA&#8217;s answer</label>
+    <textarea class="resp" id="r-q15" data-f="response" placeholder="Type the CA&#8217;s guidance, confirmation or follow-up for Q15"></textarea>
+  </div>
+</details>
+<p class="empty" id="empty" hidden>No question matches this search or section.</p>
+<p class="part">Decision log</p>
+<label class="resp-l" for="log">Agreed actions, filing positions, deadlines and owners. Saved in this browser.</label>
+<textarea id="log" placeholder="e.g. 1. Confirm accrual working sheet for the NCD&#10;2. Check the Pehowa Jamabandi wording before any HUF deposit&#10;3. Decide Individual or HUF for graphic design, and the Udyam NIC codes"></textarea>
+<nav class="next" aria-label="Related pages"><a href="/queries/" target="_blank" rel="noopener">The CA table</a><a href="/karta/questions/" target="_blank" rel="noopener">Questions for your CA</a><a href="/karta/" target="_blank" rel="noopener">Karta as manager</a><a href="/rights/" target="_blank" rel="noopener">Rights and powers</a><a href="/" target="_blank" rel="noopener">Deed tool</a></nav>
+</main>
+<footer class="foot">
+  <p>Research and working notes made by Gemini, 22 December 2026. Restyled for this site 24 December 2026.</p>
+  <p>Personal working notes. Always confirm statutory positions with CAs Jony Arora and Sumit Gera before filing. General reference, not legal or tax advice.</p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="abbr-tip" role="tooltip" hidden><span class="t-ab"></span><span class="t-full"></span>
+<span class="t-act"><button type="button" data-act="copy">Copy</button></span></div>
+<script>
+(function(){
+"use strict";
+var DATA={"SECTIONS": [{"id": "sec1", "title": "SECTION 1: Cumulative NCD tax — EFSL Series III (₹50 lakh under consideration)", "context": "Series III, 5 years, ₹1,000 → ₹1,600 (9.85% effective). ₹50 lakh matures at ~₹80 lakh around Dec 2031 (~₹30 lakh gain)."}, {"id": "sec2", "title": "SECTION 2: HUF — PAN now issued", "context": null}, {"id": "sec3", "title": "SECTION 3: Carried over from earlier", "context": null}, {"id": "sec4", "title": "SECTION 4: Growing the ventures in MSME format", "context": null}], "QUESTIONS": [{"id": "Q1", "section": "sec1", "title": "Accrual vs receipt basis.", "context": "Report interest on cumulative NCD yearly as it accrues or all at maturity, and avoid double taxation when TDS is deducted in one go at maturity.", "note": "Under mercantile/accrual accounting, interest on cumulative NCDs is typically offered annually as it accrues (~₹4.9L in Year 1 rising with compounding to ~₹7.2L in Year 5), avoiding a single ₹30L spike in Year 5. Under cash/receipt basis, it's taxed in the maturity year. Problem if TDS at 10% (Section 393, Income-tax Act 2025) is deducted in one go at maturity: you get a TDS mismatch in AIS/Form 168. Solution: declare consistently on accrual basis, keep annual working papers, and carry forward TDS credit mismatch claims carefully (or reconcile under the credit-mismatch utility / carry-forward rules in the ITR when TDS hits in Year 5).", "caCheck": "Confirm your historical method of accounting (cash vs mercantile) for Interest on Securities and how smoothly Form 168 TDS credit deferral works in practice."}, {"id": "Q2", "section": "sec1", "title": "Agricultural income and my rate.", "context": "Partial integration effect of exempt agricultural income on the effective slab rate for NCD interest.", "note": "Agricultural income is exempt from direct tax, but partial integration generally applies if (a) net agricultural income exceeds ₹5,000 AND (b) non-agricultural income exceeds the basic exemption limit. It is computed by adding exempt farm income to non-ag income to determine the slab rate on the top slice, then subtracting tax on (basic exemption + farm income). Because your farm income pushes non-ag income into higher slabs, each rupee of NCD interest can face your marginal slab rate (typically 20%–30% + cess) sooner.", "caCheck": "Run the exact partial-integration calculation using your estimated net farm income for FY 2026–27 to FY 2030–31."}, {"id": "Q3", "section": "sec1", "title": "Surcharge in the maturity year.", "context": "Whether ~₹30 lakh landing in one year pushes total income over ₹50 lakh and triggers surcharge, and how to avoid it.", "note": "If ~₹30 lakh lands in one year (cash basis) and pushes total non-agricultural income above ₹50 lakh, a 10% surcharge applies on income tax (with marginal relief just above ₹50 lakh). Note: agricultural income is used for rate-purposes partial integration, check with CA whether marginal relief interacts cleanly. Best ways to avoid the ₹50L surcharge cliff: (1) offer interest on accrual basis annually, (2) stagger maturities across years or entities (individual + HUF), or (3) hold/sell a tranche earlier on BSE.", "caCheck": "Model total income in Dec 2031 under both cash and accrual bases."}, {"id": "Q4", "section": "sec1", "title": "Selling on BSE before maturity.", "context": "Whether selling listed cumulative NCDs on exchange after 12 months qualifies as LTCG rather than slab-rate interest, and recharacterization risk.", "note": "For listed debentures/NCDs held over 12 months, gains from selling on a recognised stock exchange (BSE) generally qualify as Long-Term Capital Gain (LTCG) taxed at 12.5% without indexation (note: Finance Act rules on market-linked debentures / unlisted debt differ—regular listed fixed-coupon/cumulative NCDs sold on exchange before maturity remain a capital asset transfer). Risk: The Assessing Officer can scrutinize transactions sold just days before maturity as a colourable device to convert slab-rate interest into 12.5% LTCG. Keeping clean holding-period records and executing genuine open-market sales (not right on record date) reduces risk.", "caCheck": "Verify current Income-tax Act, 2025 capital gains provisions for listed non-MLD cumulative NCDs and recommended exit buffer before record date."}, {"id": "Q5", "section": "sec1", "title": "Old vs new regime.", "context": "Current filing regime and which regime minimizes total tax outflow over the 5-year NCD horizon.", "note": "The New Tax Regime is the default regime under the Income-tax Act, 2025. Without substantial Chapter VI-A deductions (80C/80D/home loan interest, etc.), the New Regime usually gives lower tax due to wider slabs and lower marginal rates. For the cumulative NCD, compare 5-year total outflow including surcharge/cess under both regimes with your exact deduction profile.", "caCheck": "Confirm which regime you are filing on for AY 2026–27 / TY 2026–27 and run a 5-year total tax comparison."}, {"id": "Q6", "section": "sec2", "title": "Which money can the HUF invest without clubbing?", "context": "Clean HUF corpus sources vs member gifts and clubbing under Section 99(3) & Form 121 (Section 393(6)).", "note": "Under Section 99(3) of the Income-tax Act, 2025, if a member transfers/gifts self-earned money into the HUF without adequate consideration, first-generation income earned on it is clubbed back to the member. However, second-generation income (income earned by reinvesting that first-generation income) belongs to the HUF. Clean, non-clubbed sources of HUF corpus are: (a) ancestral/coparcenary property, (b) inheritance via Will specifically bequeathing to the HUF, and (c) gifts from non-members/relatives (note: gifts exceeding ₹50,000 from non-relatives may be taxable in HUF's hands). Also note: Form 121 (replacing Forms 15G/15H under Section 393(6) & Rule 211 from TY 2026–27) cannot be used to shield clubbed income, and HUFs do not get the individual ₹12 lakh new-regime rebate.", "caCheck": "Confirm the exact opening capital entry on the HUF balance sheet so it is documented as clean corpus."}, {"id": "Q7", "section": "sec2", "title": "Pehowa ancestral land.", "context": "Whether Pehowa land sale proceeds are HUF/coparcenary or individual property, required proof, and capital gains taxability.", "note": "If the Pehowa land is inherited ancestral/coparcenary property held in the family line, sale proceeds belong to the HUF—not your individual capital—and avoid Section 99(3) clubbing. Documentation needed: Jamabandi / mutation records (Inteqal), family pedigree / partition deed or Will, and sale deed clearly recording capacity. Taxability of the sale itself: if the land qualifies as rural agricultural land (outside specified municipal limits/distance thresholds), it is not a capital asset and capital gains tax is exempt.", "caCheck": "Verify municipal-limit distance criteria for Pehowa and inspect the exact Jamabandi title wording before depositing sale proceeds into the HUF bank account."}, {"id": "Q8", "section": "sec2", "title": "Applying in NCD issues through the HUF.", "context": "Operational prerequisites and account setup sequence for investing in NCD issues in the HUF's name.", "note": "Sequence to execute before applying: (1) Open an HUF current/savings bank account in the HUF's name using HUF PAN, Karta KYC (PAN/Aadhaar), HUF rubber stamp, and coparcener declaration letter; (2) Open an HUF Demat & trading account linked to the HUF bank account (ASBA/UPI enabled where supported); (3) Apply in the HUF's name strictly through the HUF bank account to maintain a clean audit trail.", "caCheck": "Confirm any bank-specific HUF declaration format they recommend using."}, {"id": "Q9", "section": "sec2", "title": "Splitting investments between me and the HUF.", "context": "Optimal NCD and FD-ladder split between Individual and HUF, plus applicable exemptions/rebates.", "note": "Goal is to keep both entities in lower slabs and below the ₹50L surcharge threshold. Use your clean HUF corpus (if Pehowa proceeds qualify) to build a separate NCD/FD ladder in the HUF's name. Keep in mind: HUFs get their own basic exemption limit and lower slabs, but do NOT get the individual ₹12 lakh new-regime rebate or senior citizen exemptions.", "caCheck": "Determine exact ₹ split between Vipul (Individual) and HUF based on current taxable income projections."}, {"id": "Q10", "section": "sec3", "title": "Farm contract income.", "context": "Classification as exempt agricultural income vs taxable lease/rental income.", "note": "Lease/fixed-rent income where you do not bear agricultural risk or perform basic agricultural operations is generally classified as taxable non-agricultural income (Income from Other Sources). Genuine crop-sharing or contract farming where you retain operational participation and cultivation risk is generally agricultural income (exempt under Section 10(1) / equivalent 2025 provision). Ensure written agreements reflect actual operations and risk.", "caCheck": "Review your contract farming agreement wording and payment structure to ensure defensible classification."}, {"id": "Q11", "section": "sec3", "title": "TDS on existing ₹45 lakh monthly-payout NCD (matures 2031).", "context": "Verification and credit claim across AIS, Form 26AS, and Form 168.", "note": "Listed NCD issuers generally deduct 10% TDS on interest above the statutory threshold (verify whether monthly payouts are coded under Section 393). Check AIS and Form 26AS (up to AY 2026–27) / Form 168 (Annual Tax Statement from TY 2026–27 onwards under Income-tax Act, 2025). Reconcile gross monthly interest credited vs net received and claim full TDS credit in the ITR.", "caCheck": "Reconcile the issuer's TDS certificate (Form 16A equivalent) against AIS / Form 168 for the current year."}, {"id": "Q12", "section": "sec4", "title": "Is my mushroom income really agricultural (tax-free)?", "context": "Status after Madras HC ruling in British Agro Products, plus implications for wheat-straw shed and KhetSe microgreens/sprouts.", "note": "In PCIT v. British Agro Products (India) Pvt. Ltd. (Madras HC, 9 May 2025, TCA Nos. 499 & 500 of 2023), the High Court held that white button mushrooms grown in a factory under controlled conditions are NOT agricultural income and are taxable as business income. The Supreme Court has issued notice on the assessee's SLP ((2025) 307 Taxman 1 (SC)), so the matter remains pending. Contrast your low-tech wheat-straw shed setup with an automated industrial climate-controlled factory—tribunals have ruled both ways depending on facts. For KhetSe microgreens and sprouts, growing on soil/medium with agricultural operations is stronger than pure hydroponic/factory sprouting, though scrutiny risk exists. Maintain clear cost/process documentation.", "caCheck": "Assess defensive tax-return posture (exempt vs business income) for your wheat-straw shed and KhetSe microgreens/sprouts while the SC SLP is pending."}, {"id": "Q13", "section": "sec4", "title": "Udyam registration.", "context": "Single unified registration vs separate registrations, and Individual vs HUF entity ownership.", "note": "Udyam registration is PAN-based—one PAN can hold only one Udyam registration, though you can add multiple NIC activity codes (manufacturing/services) under the same registration. Therefore, decide first which entity owns which venture: e.g., graphic design services in your Individual name (Vipul Anand) vs farm/processing/microgreens in Individual or HUF name. Separate Udyam registrations are only possible across different PANs (Individual vs HUF).", "caCheck": "Confirm optimal NIC codes and whether to register separate Udyam for the HUF once business operations commence under it."}, {"id": "Q14", "section": "sec4", "title": "Presumptive taxation (Section 58, Income-tax Act 2025).", "context": "Eligibility, turnover limits, deemed profit rates, and lock-in (noting HUF vs Individual/Firm rules).", "note": "Section 58 consolidates earlier 44AD/44ADA/44AE provisions. (a) Business (Table Sl. No. 1): Eligible assessees include resident Individual, HUF, or Partnership Firm (not LLP). Turnover limit ₹2 crore (₹3 crore if cash receipts ≤ 5%). Deemed profit: 6% digital/banking turnover, 8% other. Carries a 5-year lock-in if you opt out. (b) Specified Profession (Table Sl. No. 3, 50% of gross receipts, limit ₹50L / ₹75L if cash ≤ 5%): Available ONLY to resident Individual or Partnership Firm (not LLP). HUFs are NOT eligible for the profession row. Graphic design may fall under technical/professional services depending on scope.", "caCheck": "Confirm whether graphic design receipts are best treated under business (6%/8%) or specified profession (50%), and check the 5-year lock-in impact."}, {"id": "Q15", "section": "sec4", "title": "GST.", "context": "Registration triggers for graphic design services and processed/packaged KhetSe produce.", "note": "Threshold for GST registration in Haryana is ₹20 lakh aggregate turnover for services (graphic design) and ₹40 lakh for exclusive supply of goods (subject to state/category exceptions). Pure agricultural produce (unprocessed raw produce sold by an agriculturist) is generally exempt from GST, whereas processed/packaged/branded produce (like packaged microgreens/value-added sprouts if deemed processed) and graphic design services count toward taxable aggregate turnover. Note: aggregate turnover includes BOTH exempt and taxable supplies to determine the registration threshold.", "caCheck": "Review exact KhetSe product packaging/processing classification and combined turnover across graphic design + farm/processed goods."}]};
+var KEY="vipul_ca_pre_meeting_notes_v1"; /* kept from the 22 Dec page so earlier answers survive */
+var STATUSES=["Open","Pre-briefed","Answered","Follow-up"];
+var panels=[].slice.call(document.querySelectorAll("details.panel[data-q]"));
+function blank(){var a={};DATA.QUESTIONS.forEach(function(q){a[q.id]={status:"Pre-briefed",ca:"Both",response:""};});return {answers:a,decisionLog:""};}
+function load(){var b=blank();try{var p=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(p&&p.answers)DATA.QUESTIONS.forEach(function(q){var x=p.answers[q.id];if(x)b.answers[q.id]={status:x.status||"Pre-briefed",ca:x.ca||"Both",response:x.response||""};});
+  if(p&&typeof p.decisionLog==="string")b.decisionLog=p.decisionLog;}catch(e){}return b;}
+var state=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+var toastT;function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove("on");},2200);}
+function badge(p,st){var b=p.querySelector("[data-badge]");b.textContent=st;b.className="pill s-"+(STATUSES.indexOf(st)>-1?st:"Open");}
+function counters(){var a=0,f=0,o=0;DATA.QUESTIONS.forEach(function(q){var s=state.answers[q.id].status;if(s==="Answered")a++;else if(s==="Follow-up")f++;else o++;});
+  document.getElementById("prog").textContent=a+" answered · "+f+" follow-up";document.getElementById("openc").textContent=o+" open or pre-briefed";}
+function fill(){panels.forEach(function(p){var id=p.dataset.q,ans=state.answers[id];
+  p.querySelector("[data-f=status]").value=ans.status;p.querySelector("[data-f=ca]").value=ans.ca;p.querySelector("[data-f=response]").value=ans.response;badge(p,ans.status);});
+  document.getElementById("log").value=state.decisionLog;counters();}
+panels.forEach(function(p){var id=p.dataset.q;
+  p.addEventListener("change",function(e){var f=e.target.dataset&&e.target.dataset.f;if(!f)return;state.answers[id][f]=e.target.value;save();if(f==="status"){badge(p,e.target.value);counters();}});
+  p.addEventListener("input",function(e){if(e.target.dataset&&e.target.dataset.f==="response"){state.answers[id].response=e.target.value;save();}});});
+document.getElementById("log").addEventListener("input",function(e){state.decisionLog=e.target.value;save();});
+/* search and section filter */
+var q=document.getElementById("q"),secf=document.getElementById("secf"),count=document.getElementById("count");
+function filter(){var w=q.value.toLowerCase().split(/\s+/).filter(Boolean),sec=secf.value,shown=0,secShown={};
+  panels.forEach(function(p){var ok=(sec==="all"||p.dataset.sec===sec);
+    if(ok&&w.length){var t=(p.textContent+" "+p.querySelector("[data-f=response]").value+" "+p.querySelector("[data-f=ca]").value).toLowerCase();ok=w.every(function(x){return t.indexOf(x)>-1;});}
+    p.classList.toggle("nomatch",!ok);if(ok){shown++;secShown[p.dataset.sec]=1;if(w.length)p.open=true;}});
+  [].forEach.call(document.querySelectorAll(".part[data-sec],aside[data-sec]"),function(el){el.hidden=!secShown[el.dataset.sec];});
+  document.getElementById("empty").hidden=shown>0;
+  count.innerHTML=(w.length||sec!=="all")?"<b>"+shown+"</b> of 15 questions":"15 questions";}
+q.addEventListener("input",filter);secf.addEventListener("change",filter);
+document.getElementById("expand").onclick=function(){panels.forEach(function(p){if(!p.classList.contains("nomatch"))p.open=true;});};
+document.getElementById("collapse").onclick=function(){panels.forEach(function(p){p.open=false;});};
+/* export, print, clear */
+document.getElementById("export").onclick=function(){
+  var out={title:"CA pre-meeting working notes",exportedAt:new Date().toISOString(),taxContext:"Income-tax Act, 2025 · Tax Year 2026–27",
+    cas:["Jony Arora","Sumit Gera"],researchBy:"Gemini",sections:DATA.SECTIONS,
+    questions:DATA.QUESTIONS.map(function(x){var a=state.answers[x.id];return {id:x.id,section:x.section,title:x.title,context:x.context,workingNote:x.note,caCheck:x.caCheck,status:a.status,assignedCA:a.ca,actualCAResponse:a.response};}),
+    decisionLog:state.decisionLog};
+  var url=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:"application/json"})),a=document.createElement("a");
+  a.href=url;a.download="ca-pre-meeting-notes-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);toast("Exported a JSON copy.");};
+function grow(){[].forEach.call(document.querySelectorAll(".resp,#log"),function(t){t.style.height="auto";t.style.height=(t.scrollHeight+4)+"px";});}
+var wasOpen=[];
+window.addEventListener("beforeprint",function(){wasOpen=panels.map(function(p){return p.open;});panels.forEach(function(p){p.open=true;});grow();});
+window.addEventListener("afterprint",function(){panels.forEach(function(p,i){p.open=wasOpen[i];});});
+document.getElementById("printp").onclick=function(){window.print();};
+var reset=document.getElementById("reset"),rt;
+reset.onclick=function(){if(!reset.dataset.armed){reset.dataset.armed="1";reset.textContent="Click again to clear";clearTimeout(rt);
+    rt=setTimeout(function(){delete reset.dataset.armed;reset.textContent="Clear saved";},3500);return;}
+  clearTimeout(rt);delete reset.dataset.armed;reset.textContent="Clear saved";try{localStorage.removeItem(KEY);}catch(e){}
+  state=blank();q.value="";secf.value="all";fill();filter();toast("Cleared the saved answers and decision log.");};
+fill();filter();
+if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t&&t.tagName==="DETAILS")t.open=true;}
+})();
 
-  <!-- TOAST -->
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    (function () {
-      "use strict";
-
-      var STORAGE_KEY = "vipul_ca_pre_meeting_notes_v1";
-
-      var SECTIONS = [
-        {
-          id: "sec1",
-          title: "SECTION 1: Cumulative NCD tax — EFSL Series III (₹50 lakh under consideration)",
-          context: "Series III, 5 years, ₹1,000 → ₹1,600 (9.85% effective). ₹50 lakh matures at ~₹80 lakh around Dec 2031 (~₹30 lakh gain)."
-        },
-        {
-          id: "sec2",
-          title: "SECTION 2: HUF — PAN now issued",
-          context: null
-        },
-        {
-          id: "sec3",
-          title: "SECTION 3: Carried over from earlier",
-          context: null
-        },
-        {
-          id: "sec4",
-          title: "SECTION 4: Growing the ventures in MSME format",
-          context: null
-        }
-      ];
-
-      var QUESTIONS = [
-        {
-          id: "Q1",
-          section: "sec1",
-          title: "Accrual vs receipt basis.",
-          context: "Report interest on cumulative NCD yearly as it accrues or all at maturity, and avoid double taxation when TDS is deducted in one go at maturity.",
-          note: "Under mercantile/accrual accounting, interest on cumulative NCDs is typically offered annually as it accrues (~₹4.9L in Year 1 rising with compounding to ~₹7.2L in Year 5), avoiding a single ₹30L spike in Year 5. Under cash/receipt basis, it's taxed in the maturity year. Problem if TDS at 10% (Section 393, Income-tax Act 2025) is deducted in one go at maturity: you get a TDS mismatch in AIS/Form 168. Solution: declare consistently on accrual basis, keep annual working papers, and carry forward TDS credit mismatch claims carefully (or reconcile under the credit-mismatch utility / carry-forward rules in the ITR when TDS hits in Year 5).",
-          caCheck: "Confirm your historical method of accounting (cash vs mercantile) for Interest on Securities and how smoothly Form 168 TDS credit deferral works in practice."
-        },
-        {
-          id: "Q2",
-          section: "sec1",
-          title: "Agricultural income and my rate.",
-          context: "Partial integration effect of exempt agricultural income on the effective slab rate for NCD interest.",
-          note: "Agricultural income is exempt from direct tax, but partial integration generally applies if (a) net agricultural income exceeds ₹5,000 AND (b) non-agricultural income exceeds the basic exemption limit. It is computed by adding exempt farm income to non-ag income to determine the slab rate on the top slice, then subtracting tax on (basic exemption + farm income). Because your farm income pushes non-ag income into higher slabs, each rupee of NCD interest can face your marginal slab rate (typically 20%–30% + cess) sooner.",
-          caCheck: "Run the exact partial-integration calculation using your estimated net farm income for FY 2026–27 to FY 2030–31."
-        },
-        {
-          id: "Q3",
-          section: "sec1",
-          title: "Surcharge in the maturity year.",
-          context: "Whether ~₹30 lakh landing in one year pushes total income over ₹50 lakh and triggers surcharge, and how to avoid it.",
-          note: "If ~₹30 lakh lands in one year (cash basis) and pushes total non-agricultural income above ₹50 lakh, a 10% surcharge applies on income tax (with marginal relief just above ₹50 lakh). Note: agricultural income is used for rate-purposes partial integration, check with CA whether marginal relief interacts cleanly. Best ways to avoid the ₹50L surcharge cliff: (1) offer interest on accrual basis annually, (2) stagger maturities across years or entities (individual + HUF), or (3) hold/sell a tranche earlier on BSE.",
-          caCheck: "Model total income in Dec 2031 under both cash and accrual bases."
-        },
-        {
-          id: "Q4",
-          section: "sec1",
-          title: "Selling on BSE before maturity.",
-          context: "Whether selling listed cumulative NCDs on exchange after 12 months qualifies as LTCG rather than slab-rate interest, and recharacterization risk.",
-          note: "For listed debentures/NCDs held over 12 months, gains from selling on a recognised stock exchange (BSE) generally qualify as Long-Term Capital Gain (LTCG) taxed at 12.5% without indexation (note: Finance Act rules on market-linked debentures / unlisted debt differ—regular listed fixed-coupon/cumulative NCDs sold on exchange before maturity remain a capital asset transfer). Risk: The Assessing Officer can scrutinize transactions sold just days before maturity as a colourable device to convert slab-rate interest into 12.5% LTCG. Keeping clean holding-period records and executing genuine open-market sales (not right on record date) reduces risk.",
-          caCheck: "Verify current Income-tax Act, 2025 capital gains provisions for listed non-MLD cumulative NCDs and recommended exit buffer before record date."
-        },
-        {
-          id: "Q5",
-          section: "sec1",
-          title: "Old vs new regime.",
-          context: "Current filing regime and which regime minimizes total tax outflow over the 5-year NCD horizon.",
-          note: "The New Tax Regime is the default regime under the Income-tax Act, 2025. Without substantial Chapter VI-A deductions (80C/80D/home loan interest, etc.), the New Regime usually gives lower tax due to wider slabs and lower marginal rates. For the cumulative NCD, compare 5-year total outflow including surcharge/cess under both regimes with your exact deduction profile.",
-          caCheck: "Confirm which regime you are filing on for AY 2026–27 / TY 2026–27 and run a 5-year total tax comparison."
-        },
-        {
-          id: "Q6",
-          section: "sec2",
-          title: "Which money can the HUF invest without clubbing?",
-          context: "Clean HUF corpus sources vs member gifts and clubbing under Section 99(3) & Form 121 (Section 393(6)).",
-          note: "Under Section 99(3) of the Income-tax Act, 2025, if a member transfers/gifts self-earned money into the HUF without adequate consideration, first-generation income earned on it is clubbed back to the member. However, second-generation income (income earned by reinvesting that first-generation income) belongs to the HUF. Clean, non-clubbed sources of HUF corpus are: (a) ancestral/coparcenary property, (b) inheritance via Will specifically bequeathing to the HUF, and (c) gifts from non-members/relatives (note: gifts exceeding ₹50,000 from non-relatives may be taxable in HUF's hands). Also note: Form 121 (replacing Forms 15G/15H under Section 393(6) & Rule 211 from TY 2026–27) cannot be used to shield clubbed income, and HUFs do not get the individual ₹12 lakh new-regime rebate.",
-          caCheck: "Confirm the exact opening capital entry on the HUF balance sheet so it is documented as clean corpus."
-        },
-        {
-          id: "Q7",
-          section: "sec2",
-          title: "Pehowa ancestral land.",
-          context: "Whether Pehowa land sale proceeds are HUF/coparcenary or individual property, required proof, and capital gains taxability.",
-          note: "If the Pehowa land is inherited ancestral/coparcenary property held in the family line, sale proceeds belong to the HUF—not your individual capital—and avoid Section 99(3) clubbing. Documentation needed: Jamabandi / mutation records (Inteqal), family pedigree / partition deed or Will, and sale deed clearly recording capacity. Taxability of the sale itself: if the land qualifies as rural agricultural land (outside specified municipal limits/distance thresholds), it is not a capital asset and capital gains tax is exempt.",
-          caCheck: "Verify municipal-limit distance criteria for Pehowa and inspect the exact Jamabandi title wording before depositing sale proceeds into the HUF bank account."
-        },
-        {
-          id: "Q8",
-          section: "sec2",
-          title: "Applying in NCD issues through the HUF.",
-          context: "Operational prerequisites and account setup sequence for investing in NCD issues in the HUF's name.",
-          note: "Sequence to execute before applying: (1) Open an HUF current/savings bank account in the HUF's name using HUF PAN, Karta KYC (PAN/Aadhaar), HUF rubber stamp, and coparcener declaration letter; (2) Open an HUF Demat & trading account linked to the HUF bank account (ASBA/UPI enabled where supported); (3) Apply in the HUF's name strictly through the HUF bank account to maintain a clean audit trail.",
-          caCheck: "Confirm any bank-specific HUF declaration format they recommend using."
-        },
-        {
-          id: "Q9",
-          section: "sec2",
-          title: "Splitting investments between me and the HUF.",
-          context: "Optimal NCD and FD-ladder split between Individual and HUF, plus applicable exemptions/rebates.",
-          note: "Goal is to keep both entities in lower slabs and below the ₹50L surcharge threshold. Use your clean HUF corpus (if Pehowa proceeds qualify) to build a separate NCD/FD ladder in the HUF's name. Keep in mind: HUFs get their own basic exemption limit and lower slabs, but do NOT get the individual ₹12 lakh new-regime rebate or senior citizen exemptions.",
-          caCheck: "Determine exact ₹ split between Vipul (Individual) and HUF based on current taxable income projections."
-        },
-        {
-          id: "Q10",
-          section: "sec3",
-          title: "Farm contract income.",
-          context: "Classification as exempt agricultural income vs taxable lease/rental income.",
-          note: "Lease/fixed-rent income where you do not bear agricultural risk or perform basic agricultural operations is generally classified as taxable non-agricultural income (Income from Other Sources). Genuine crop-sharing or contract farming where you retain operational participation and cultivation risk is generally agricultural income (exempt under Section 10(1) / equivalent 2025 provision). Ensure written agreements reflect actual operations and risk.",
-          caCheck: "Review your contract farming agreement wording and payment structure to ensure defensible classification."
-        },
-        {
-          id: "Q11",
-          section: "sec3",
-          title: "TDS on existing ₹45 lakh monthly-payout NCD (matures 2031).",
-          context: "Verification and credit claim across AIS, Form 26AS, and Form 168.",
-          note: "Listed NCD issuers generally deduct 10% TDS on interest above the statutory threshold (verify whether monthly payouts are coded under Section 393). Check AIS and Form 26AS (up to AY 2026–27) / Form 168 (Annual Tax Statement from TY 2026–27 onwards under Income-tax Act, 2025). Reconcile gross monthly interest credited vs net received and claim full TDS credit in the ITR.",
-          caCheck: "Reconcile the issuer's TDS certificate (Form 16A equivalent) against AIS / Form 168 for the current year."
-        },
-        {
-          id: "Q12",
-          section: "sec4",
-          title: "Is my mushroom income really agricultural (tax-free)?",
-          context: "Status after Madras HC ruling in British Agro Products, plus implications for wheat-straw shed and KhetSe microgreens/sprouts.",
-          note: "In PCIT v. British Agro Products (India) Pvt. Ltd. (Madras HC, 9 May 2025, TCA Nos. 499 & 500 of 2023), the High Court held that white button mushrooms grown in a factory under controlled conditions are NOT agricultural income and are taxable as business income. The Supreme Court has issued notice on the assessee's SLP ((2025) 307 Taxman 1 (SC)), so the matter remains pending. Contrast your low-tech wheat-straw shed setup with an automated industrial climate-controlled factory—tribunals have ruled both ways depending on facts. For KhetSe microgreens and sprouts, growing on soil/medium with agricultural operations is stronger than pure hydroponic/factory sprouting, though scrutiny risk exists. Maintain clear cost/process documentation.",
-          caCheck: "Assess defensive tax-return posture (exempt vs business income) for your wheat-straw shed and KhetSe microgreens/sprouts while the SC SLP is pending."
-        },
-        {
-          id: "Q13",
-          section: "sec4",
-          title: "Udyam registration.",
-          context: "Single unified registration vs separate registrations, and Individual vs HUF entity ownership.",
-          note: "Udyam registration is PAN-based—one PAN can hold only one Udyam registration, though you can add multiple NIC activity codes (manufacturing/services) under the same registration. Therefore, decide first which entity owns which venture: e.g., graphic design services in your Individual name (Vipul Anand) vs farm/processing/microgreens in Individual or HUF name. Separate Udyam registrations are only possible across different PANs (Individual vs HUF).",
-          caCheck: "Confirm optimal NIC codes and whether to register separate Udyam for the HUF once business operations commence under it."
-        },
-        {
-          id: "Q14",
-          section: "sec4",
-          title: "Presumptive taxation (Section 58, Income-tax Act 2025).",
-          context: "Eligibility, turnover limits, deemed profit rates, and lock-in (noting HUF vs Individual/Firm rules).",
-          note: "Section 58 consolidates earlier 44AD/44ADA/44AE provisions. (a) Business (Table Sl. No. 1): Eligible assessees include resident Individual, HUF, or Partnership Firm (not LLP). Turnover limit ₹2 crore (₹3 crore if cash receipts ≤ 5%). Deemed profit: 6% digital/banking turnover, 8% other. Carries a 5-year lock-in if you opt out. (b) Specified Profession (Table Sl. No. 3, 50% of gross receipts, limit ₹50L / ₹75L if cash ≤ 5%): Available ONLY to resident Individual or Partnership Firm (not LLP). HUFs are NOT eligible for the profession row. Graphic design may fall under technical/professional services depending on scope.",
-          caCheck: "Confirm whether graphic design receipts are best treated under business (6%/8%) or specified profession (50%), and check the 5-year lock-in impact."
-        },
-        {
-          id: "Q15",
-          section: "sec4",
-          title: "GST.",
-          context: "Registration triggers for graphic design services and processed/packaged KhetSe produce.",
-          note: "Threshold for GST registration in Haryana is ₹20 lakh aggregate turnover for services (graphic design) and ₹40 lakh for exclusive supply of goods (subject to state/category exceptions). Pure agricultural produce (unprocessed raw produce sold by an agriculturist) is generally exempt from GST, whereas processed/packaged/branded produce (like packaged microgreens/value-added sprouts if deemed processed) and graphic design services count toward taxable aggregate turnover. Note: aggregate turnover includes BOTH exempt and taxable supplies to determine the registration threshold.",
-          caCheck: "Review exact KhetSe product packaging/processing classification and combined turnover across graphic design + farm/processed goods."
-        }
-      ];
-
-      function defaultState() {
-        var answers = {};
-        QUESTIONS.forEach(function (q) {
-          answers[q.id] = {
-            status: "Pre-briefed",
-            ca: "Both",
-            response: ""
-          };
-        });
-        return {
-          answers: answers,
-          decisionLog: "",
-          activeSection: "all",
-          searchQuery: ""
-        };
-      }
-
-      function loadState() {
-        try {
-          var raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultState();
-          var parsed = JSON.parse(raw);
-          var base = defaultState();
-          if (parsed && typeof parsed === "object") {
-            if (parsed.answers && typeof parsed.answers === "object") {
-              QUESTIONS.forEach(function (q) {
-                if (parsed.answers[q.id]) {
-                  base.answers[q.id] = {
-                    status: parsed.answers[q.id].status || "Pre-briefed",
-                    ca: parsed.answers[q.id].ca || "Both",
-                    response: parsed.answers[q.id].response || ""
-                  };
-                }
-              });
-            }
-            if (typeof parsed.decisionLog === "string") {
-              base.decisionLog = parsed.decisionLog;
-            }
-          }
-          return base;
-        } catch (err) {
-          return defaultState();
-        }
-      }
-
-      var state = loadState();
-      var resetConfirmTimer = null;
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            answers: state.answers,
-            decisionLog: state.decisionLog
-          }));
-        } catch (err) {
-          // Ignore storage quota errors silently
-        }
-      }
-
-      function showToast(msg) {
-        var el = document.getElementById("toast");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(function () {
-          el.classList.remove("show");
-        }, 2200);
-      }
-
-      function updateCounters() {
-        var answered = 0;
-        var followup = 0;
-        var openCount = 0;
-        QUESTIONS.forEach(function (q) {
-          var st = (state.answers[q.id] && state.answers[q.id].status) || "Pre-briefed";
-          if (st === "Answered") answered++;
-          else if (st === "Follow-up") followup++;
-          else openCount++;
-        });
-        var prog = document.getElementById("progress-counter");
-        var openEl = document.getElementById("open-counter");
-        if (prog) prog.textContent = answered + " Answered · " + followup + " Follow-up";
-        if (openEl) openEl.textContent = openCount + " Open / Pre-briefed";
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      function matchesFilters(q) {
-        if (state.activeSection !== "all" && q.section !== state.activeSection) {
-          return false;
-        }
-        var query = state.searchQuery.trim().toLowerCase();
-        if (!query) return true;
-        var ans = state.answers[q.id] || {};
-        var haystack = [
-          q.id,
-          q.title,
-          q.context,
-          q.note,
-          q.caCheck,
-          ans.status || "",
-          ans.ca || "",
-          ans.response || ""
-        ].join(" ").toLowerCase();
-        return haystack.indexOf(query) !== -1;
-      }
-
-      function render() {
-        var root = document.getElementById("questions-root");
-        if (!root) return;
-
-        var totalShown = 0;
-        var html = "";
-
-        SECTIONS.forEach(function (sec) {
-          if (state.activeSection !== "all" && sec.id !== state.activeSection) return;
-          var secQuestions = QUESTIONS.filter(function (q) {
-            return q.section === sec.id && matchesFilters(q);
-          });
-          if (secQuestions.length === 0) return;
-
-          totalShown += secQuestions.length;
-          html += '<section class="section-block" data-section-id="' + sec.id + '">';
-          html += '  <div class="section-header">';
-          html += '    <h2 class="section-title">' + escapeHtml(sec.title) + '</h2>';
-          html += '    <span class="section-count">' + secQuestions.length + (secQuestions.length === 1 ? " Item" : " Items") + '</span>';
-          html += '  </div>';
-
-          if (sec.context) {
-            html += '  <div class="context-banner"><strong>Instrument Context</strong>' + escapeHtml(sec.context) + '</div>';
-          }
-
-          html += '  <div class="cards-stack">';
-          secQuestions.forEach(function (q) {
-            var ans = state.answers[q.id] || { status: "Pre-briefed", ca: "Both", response: "" };
-            var statusClass = "status-" + ans.status;
-
-            html += '    <article class="q-card" data-qid="' + q.id + '">';
-            html += '      <div class="q-card-head">';
-            html += '        <div class="q-title-wrap">';
-            html += '          <span class="q-id">' + q.id + '</span>';
-            html += '          <h3 class="q-title">' + escapeHtml(q.title) + '</h3>';
-            html += '        </div>';
-            html += '        <div class="q-badges">';
-            html += '          <span class="status-pill ' + statusClass + '" id="badge-' + q.id + '">' + escapeHtml(ans.status) + '</span>';
-            html += '        </div>';
-            html += '      </div>';
-
-            html += '      <div class="q-card-body">';
-            html += '        <div>';
-            html += '          <div class="q-block-label">Original Question / Context</div>';
-            html += '          <p class="q-context">' + escapeHtml(q.context) + '</p>';
-            html += '        </div>';
-
-            html += '        <div>';
-            html += '          <div class="q-block-label">Pre-Meeting Working Note</div>';
-            html += '          <p class="q-note">' + escapeHtml(q.note) + '</p>';
-            html += '        </div>';
-
-            html += '        <div class="q-check"><strong>Key Check with CA:</strong>' + escapeHtml(q.caCheck) + '</div>';
-
-            html += '        <div class="q-controls">';
-            html += '          <div class="q-controls-row">';
-            html += '            <div class="control-field">';
-            html += '              <label for="status-' + q.id + '">Status</label>';
-            html += '              <select id="status-' + q.id + '" class="control-select" data-field="status" data-qid="' + q.id + '">';
-            ["Open", "Pre-briefed", "Answered", "Follow-up"].forEach(function (opt) {
-              html += '                <option value="' + opt + '"' + (ans.status === opt ? " selected" : "") + '>' + opt + '</option>';
-            });
-            html += '              </select>';
-            html += '            </div>';
-
-            html += '            <div class="control-field">';
-            html += '              <label for="ca-' + q.id + '">CA</label>';
-            html += '              <select id="ca-' + q.id + '" class="control-select" data-field="ca" data-qid="' + q.id + '">';
-            ["Jony Arora", "Sumit Gera", "Both"].forEach(function (opt) {
-              html += '                <option value="' + opt + '"' + (ans.ca === opt ? " selected" : "") + '>' + opt + '</option>';
-            });
-            html += '              </select>';
-            html += '            </div>';
-            html += '          </div>';
-
-            html += '          <div>';
-            html += '            <div class="q-block-label">Actual CA Response</div>';
-            html += '            <textarea class="ca-response-area" data-field="response" data-qid="' + q.id + '" placeholder="Type CA guidance, confirmation, or follow-up action for ' + q.id + '...">' + escapeHtml(ans.response) + '</textarea>';
-            html += '          </div>';
-            html += '        </div>';
-            html += '      </div>';
-            html += '    </article>';
-          });
-          html += '  </div>';
-          html += '</section>';
-        });
-
-        if (totalShown === 0) {
-          html = '<div class="empty-state">No questions match your current filter or search term.</div>';
-        }
-
-        root.innerHTML = html;
-        updateCounters();
-      }
-
-      // Event Delegation for Question Controls
-      document.getElementById("questions-root").addEventListener("change", function (e) {
-        var target = e.target;
-        var qid = target.getAttribute("data-qid");
-        var field = target.getAttribute("data-field");
-        if (!qid || !field) return;
-
-        if (!state.answers[qid]) {
-          state.answers[qid] = { status: "Pre-briefed", ca: "Both", response: "" };
-        }
-        state.answers[qid][field] = target.value;
-        saveState();
-
-        if (field === "status") {
-          var badge = document.getElementById("badge-" + qid);
-          if (badge) {
-            badge.textContent = target.value;
-            badge.className = "status-pill status-" + target.value;
-          }
-          updateCounters();
-        }
-      });
-
-      document.getElementById("questions-root").addEventListener("input", function (e) {
-        var target = e.target;
-        var qid = target.getAttribute("data-qid");
-        var field = target.getAttribute("data-field");
-        if (!qid || field !== "response") return;
-
-        if (!state.answers[qid]) {
-          state.answers[qid] = { status: "Pre-briefed", ca: "Both", response: "" };
-        }
-        state.answers[qid].response = target.value;
-        saveState();
-      });
-
-      // Decision Log
-      var decisionInput = document.getElementById("decision-log-input");
-      if (decisionInput) {
-        decisionInput.value = state.decisionLog || "";
-        decisionInput.addEventListener("input", function () {
-          state.decisionLog = decisionInput.value;
-          saveState();
-        });
-      }
-
-      // Search Input
-      var searchInput = document.getElementById("search-input");
-      if (searchInput) {
-        searchInput.addEventListener("input", function () {
-          state.searchQuery = searchInput.value;
-          render();
-        });
-      }
-
-      // Section Filter Tabs
-      var tabsContainer = document.getElementById("section-tabs");
-      if (tabsContainer) {
-        tabsContainer.addEventListener("click", function (e) {
-          var btn = e.target.closest(".tab-btn");
-          if (!btn) return;
-          state.activeSection = btn.getAttribute("data-section") || "all";
-          Array.prototype.forEach.call(tabsContainer.querySelectorAll(".tab-btn"), function (el) {
-            var active = el === btn;
-            el.classList.toggle("active", active);
-            el.setAttribute("aria-selected", active ? "true" : "false");
-          });
-          render();
-        });
-      }
-
-      // Export JSON
-      document.getElementById("btn-export").addEventListener("click", function () {
-        var payload = {
-          title: "CA Pre-Meeting Working Notes — Vipul Anand",
-          exportedAt: new Date().toISOString(),
-          taxContext: "Income-tax Act, 2025 · Tax Year 2026–27",
-          cas: ["Jony Arora", "Sumit Gera"],
-          sections: SECTIONS,
-          questions: QUESTIONS.map(function (q) {
-            var ans = state.answers[q.id] || { status: "Pre-briefed", ca: "Both", response: "" };
-            return {
-              id: q.id,
-              section: q.section,
-              title: q.title,
-              context: q.context,
-              workingNote: q.note,
-              caCheck: q.caCheck,
-              status: ans.status,
-              assignedCA: ans.ca,
-              actualCAResponse: ans.response
-            };
-          }),
-          decisionLog: state.decisionLog
-        };
-
-        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "ca-pre-meeting-notes-vipul-anand-2026-12-22.json";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        showToast("Exported JSON snapshot.");
-      });
-
-      // Reset Saved (two-step inline confirmation, no confirm())
-      var resetBtn = document.getElementById("btn-reset");
-      resetBtn.addEventListener("click", function () {
-        if (!resetBtn.classList.contains("confirming")) {
-          resetBtn.classList.add("confirming");
-          resetBtn.textContent = "Click Again to Reset";
-          clearTimeout(resetConfirmTimer);
-          resetConfirmTimer = setTimeout(function () {
-            resetBtn.classList.remove("confirming");
-            resetBtn.textContent = "Reset Saved";
-          }, 3500);
-          return;
-        }
-
-        clearTimeout(resetConfirmTimer);
-        resetBtn.classList.remove("confirming");
-        resetBtn.textContent = "Reset Saved";
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-        } catch (err) {
-          // ignore
-        }
-        state = defaultState();
-        if (searchInput) searchInput.value = "";
-        if (decisionInput) decisionInput.value = "";
-        Array.prototype.forEach.call(tabsContainer.querySelectorAll(".tab-btn"), function (el) {
-          var isAll = el.getAttribute("data-section") === "all";
-          el.classList.toggle("active", isAll);
-          el.setAttribute("aria-selected", isAll ? "true" : "false");
-        });
-        render();
-        showToast("Cleared saved responses and Decision Log.");
-      });
-
-      // Print / PDF
-      document.getElementById("btn-print").addEventListener("click", function () {
-        window.print();
-      });
-
-      // Initial render
-      render();
-    })();
-  </script>
+</script>
+<script>
+(function(){
+var tip=document.getElementById('abbr-tip'),tAb=tip.querySelector('.t-ab'),tFull=tip.querySelector('.t-full'),
+    bCopy=tip.querySelector('[data-act=copy]'),cur=null,pinned=false,hideT=null,
+    canHover=window.matchMedia&&matchMedia('(hover:hover)').matches;
+document.querySelectorAll('abbr.ab').forEach(function(a){a.dataset.full=a.getAttribute('title');a.removeAttribute('title');
+  a.setAttribute('aria-label',a.textContent+' — '+a.dataset.full);a.setAttribute('tabindex','0');});
+function copyText(t,btn,label){function done(){if(!btn)return;var o=btn.textContent;btn.textContent='Copied ✓';setTimeout(function(){btn.textContent=label||o;},1300);}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fallback);}else fallback();
+  function fallback(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);}}
+function place(a){var r=a.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,dw=document.documentElement.clientWidth,
+  cx=r.left+r.width/2,left=Math.max(8,Math.min(cx-w/2,dw-w-8)),up=r.top>h+14;
+  tip.className=up?'up':'down';tip.style.left=(left+window.scrollX)+'px';
+  tip.style.top=(up?r.top+window.scrollY-h-10:r.bottom+window.scrollY+10)+'px';tip.style.setProperty('--ax',(cx-left)+'px');}
+function show(a,pin){clearTimeout(hideT);if(cur&&cur!==a)cur.classList.remove('on');cur=a;pinned=!!pin;a.classList.add('on');
+  tAb.textContent=a.textContent;tFull.textContent=a.dataset.full;bCopy.textContent='Copy';
+  tip.hidden=false;place(a);}
+function hide(){tip.hidden=true;pinned=false;if(cur)cur.classList.remove('on');cur=null;}
+document.addEventListener('mouseover',function(e){if(!canHover||pinned)return;var a=e.target.closest&&e.target.closest('abbr.ab');
+  if(a)show(a,false);else if(e.target.closest&&e.target.closest('#abbr-tip'))clearTimeout(hideT);});
+document.addEventListener('mouseout',function(e){if(!canHover||pinned)return;var a=e.target.closest&&e.target.closest('abbr.ab,#abbr-tip');
+  if(a){clearTimeout(hideT);hideT=setTimeout(hide,350);}});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('abbr.ab');
+  if(a){e.preventDefault();e.stopPropagation();if(cur===a&&pinned)hide();else show(a,true);return;}
+  if(!e.target.closest('#abbr-tip'))hide();},true);
+bCopy.addEventListener('click',function(e){e.stopPropagation();if(cur)copyText(cur.textContent+' — '+cur.dataset.full,bCopy);});
+document.addEventListener('focusin',function(e){var a=e.target.closest&&e.target.closest('abbr.ab');if(a)show(a,false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hide();
+  var a=e.target.closest&&e.target.closest('abbr.ab');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(a,true);}});
+window.addEventListener('resize',function(){if(cur)place(cur);});
+var ca=document.querySelector('.copy-all');if(ca)ca.addEventListener('click',function(){var t=[].map.call(document.querySelectorAll('#abbr-list tr[data-k]'),
+  function(r){return r.dataset.k+' — '+r.dataset.f;}).join('\n');copyText(t,ca,'Copy all abbreviations');});
+})();
+</script>
 </body>
 </html>

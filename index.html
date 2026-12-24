@@ -93,6 +93,10 @@
                      Source E no longer recommends D without that warning. Two pages added to the
                      navigation: karta/succession/ and karta/questions/.
 
+  v1.3  24-Dec-2026  "CA responses" link added to the site navigation, pointing to responses/ (the CA
+                     pre-meeting working notes, now styled like the karta/ pages). Site search now reads
+                     that page too. The deed workbench itself is unchanged.
+
   DEPENDENCIES    : None. Single file, offline-capable, no CDN, no build step,
                     no framework. Persistence via localStorage only.
 
@@ -387,6 +391,7 @@
     <a href="karta/delegation/" target="_blank" rel="noopener">Delegation</a>
     <a href="karta/succession/" target="_blank" rel="noopener">If the Karta dies</a>
     <a href="karta/questions/" target="_blank" rel="noopener">Questions for your CA</a>
+    <a href="responses/" target="_blank" rel="noopener">CA responses</a>
     <div class="sitesearch" role="search">
       <label class="sr-only" for="siteq">Search all pages</label>
       <input type="search" id="siteq" placeholder="Search all pages, e.g. abroad, gift, daughter" autocomplete="off" aria-controls="hits">
@@ -1286,7 +1291,8 @@ function wipe(){
    To include a new page, add it to PAGES. Nothing typed here or in the deed form leaves the browser. */
 (function(){
   const PAGES = [["rights/","Rights and powers"],["karta/","Karta as manager"],["karta/verifying-returns/","Verifying returns"],
-                 ["karta/duties/","Duties"],["karta/delegation/","Delegation"],["karta/succession/","If the Karta dies"],["karta/questions/","Questions for your CA"]];
+                 ["karta/duties/","Duties"],["karta/delegation/","Delegation"],["karta/succession/","If the Karta dies"],["karta/questions/","Questions for your CA"],
+                 ["responses/","CA responses"]];
   const q = document.getElementById("siteq"), box = document.getElementById("hits");
   let items = null, loading = null, failed = 0, timer = null;
   const clean = s => s.replace(/\s+/g," ").trim();
